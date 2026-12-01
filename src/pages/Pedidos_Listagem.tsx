@@ -120,8 +120,8 @@ export default function Pedidos_Listagem(): React.JSX.Element {
           enderecoTexto: enderecoFormatado,
           endereco: typeof end === 'object' ? end : undefined,
           status: rawStatus,
-          statusCompra: source.statusCompra || 'Pendente',
-          statusEnvio: source.statusEnvio || 'Pendente',
+          statusCompra: source.statusCompra || local?.statusCompra || 'Pendente',
+          statusEnvio: source.statusEnvio || local?.statusEnvio || 'Pendente',
           dataPedido: source.dataPedido || source.orderDate || source.created_at || '',
           usuarioId: source.usuarioId || source.user_id || '',
           enderecoId: source.enderecoId || source.address_id || '',
@@ -292,11 +292,28 @@ export default function Pedidos_Listagem(): React.JSX.Element {
                       />
                     </div>
 
-                    {/* Status Geral do Pedido (Unificado e Sincronizado) */}
+                    {/* Status do Pagamento (Somente leitura - atualizado via Mercado Pago) */}
                     <div className="flex flex-col space-y-1 lg:col-span-2">
+                      <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                        Status do Pagamento
+                      </label>
+                      <input
+                        type="text"
+                        disabled
+                        value={formData.statusCompra || 'Pendente'}
+                        className="p-2.5 text-sm border border-slate-200 rounded-lg bg-slate-100 text-slate-800 font-semibold cursor-not-allowed"
+                      />
+                    </div>
+
+                    {/* Status Geral do Pedido (Bloqueado até pagamento aprovado) */}
+                    <div className="flex flex-col space-y-1 lg:col-span-4">
                       <label className="text-xs font-semibold text-indigo-700 uppercase tracking-wider flex items-center justify-between">
                         <span>Status do Pedido</span>
-                        <span className="text-[10px] text-indigo-600 font-normal lowercase">sincroniza cliente</span>
+                        <span className="text-[10px] text-indigo-600 font-normal lowercase">
+                          {formData.statusCompra === 'Aprovado'
+                            ? 'sincroniza cliente'
+                            : 'bloqueado até pagamento aprovado'}
+                        </span>
                       </label>
                       <select
                         value={formData.status}
@@ -306,16 +323,25 @@ export default function Pedidos_Listagem(): React.JSX.Element {
                             ...formData,
                             status: val,
                             statusEnvio: val === 'shipped' ? 'Enviado' : val === 'delivered' ? 'Entregue' : val === 'preparing' ? 'Em Separação' : val === 'paid' ? 'Pago' : val === 'cancelled' ? 'Cancelado' : 'Pendente',
-                            statusCompra: val === 'pending' ? 'Pendente' : val === 'cancelled' ? 'Cancelado' : 'Aprovado',
                           });
                         }}
                         className="p-2.5 text-sm border-2 border-indigo-500 bg-indigo-50/50 text-indigo-950 font-semibold rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer shadow-xs"
                       >
-                        <option value="pending">⏳ Aguardando Pagamento (Pendente)</option>
-                        <option value="paid">💳 Pagamento Aprovado (Pago)</option>
-                        <option value="preparing">📦 Em Separação Logística</option>
-                        <option value="shipped">🚚 Enviado / Em Trânsito</option>
-                        <option value="delivered">✅ Entregue no Destino</option>
+                        <option value="pending" disabled={formData.statusCompra === 'Aprovado'}>
+                          ⏳ Aguardando Pagamento (Pendente)
+                        </option>
+                        <option value="paid" disabled={formData.statusCompra !== 'Aprovado'}>
+                          💳 Pagamento Aprovado (Pago)
+                        </option>
+                        <option value="preparing" disabled={formData.statusCompra !== 'Aprovado'}>
+                          📦 Em Separação Logística
+                        </option>
+                        <option value="shipped" disabled={formData.statusCompra !== 'Aprovado'}>
+                          🚚 Enviado / Em Trânsito
+                        </option>
+                        <option value="delivered" disabled={formData.statusCompra !== 'Aprovado'}>
+                          ✅ Entregue no Destino
+                        </option>
                         <option value="cancelled">❌ Cancelado</option>
                       </select>
                     </div>
