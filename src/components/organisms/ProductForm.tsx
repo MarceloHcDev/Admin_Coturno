@@ -447,13 +447,27 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             <input
               type="number"
               step="0.01"
+              min="0"
               placeholder="0.00"
-              className="p-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900"
+              className={`p-2 border rounded-lg focus:outline-none text-slate-900 ${
+                formData.costPrice !== "" &&
+                Number(formData.price) > 0 &&
+                Number(formData.costPrice) >= Number(formData.price)
+                  ? "border-red-400 focus:border-red-500 bg-red-50/40"
+                  : "border-slate-200 focus:border-blue-500"
+              }`}
               value={formData.costPrice}
               onChange={(e) =>
                 setFormData({ ...formData, costPrice: e.target.value })
               }
             />
+            {formData.costPrice !== "" &&
+              Number(formData.price) > 0 &&
+              Number(formData.costPrice) >= Number(formData.price) && (
+                <span className="text-xs text-red-600 font-medium">
+                  O preço de custo deve ser menor que o preço de venda.
+                </span>
+              )}
           </div>
 
           {/* Cor */}

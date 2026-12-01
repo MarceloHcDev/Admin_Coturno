@@ -287,6 +287,23 @@ export function useProdutosCatalogo() {
       return;
     }
 
+    const salePrice = Number(formData.price);
+    if (!Number.isFinite(salePrice) || salePrice <= 0) {
+      showToast("Informe um preço de venda maior que zero.", "warning");
+      return;
+    }
+
+    if (formData.costPrice !== "" && formData.costPrice !== undefined) {
+      const costPrice = Number(formData.costPrice);
+      if (Number.isFinite(costPrice) && costPrice >= salePrice) {
+        showToast(
+          "O preço de custo deve ser menor que o preço de venda.",
+          "warning",
+        );
+        return;
+      }
+    }
+
     setSaving(true);
 
     try {

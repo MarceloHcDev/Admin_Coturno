@@ -27,17 +27,26 @@ export const pedidosService = {
   },
 
   /** Atualiza o status logístico do pedido (endpoint PATCH admin). */
-  atualizarStatus: async (id: string | number, novoStatus: string) => {
+  atualizarStatus: async (
+    id: string | number,
+    novoStatus: string,
+    codigoRastreio?: string,
+  ) => {
+    const payload: Record<string, string> = { status: novoStatus };
+    if (codigoRastreio && codigoRastreio.trim() !== "") {
+      payload.tracking_code = codigoRastreio.trim();
+      payload.codigo_rastreio = codigoRastreio.trim();
+    }
+
     try {
-      const response = await api.patch<{ data: Pedido }>(`/admin/pedidos/${id}/status`, {
-        status: novoStatus,
-      });
+      const response = await api.patch<{ data: Pedido }>(
+        `/admin/pedidos/${id}/status`,
+        payload,
+      );
       return response.data.data;
     } catch (err: any) {
       if (err.response?.status === 404 || err.response?.status === 405) {
-        const response = await api.put<{ data: Pedido }>(`/pedidos/${id}`, {
-          status: novoStatus,
-        });
+        const response = await api.put<{ data: Pedido }>(`/pedidos/${id}`, payload);
         return response.data.data;
       }
       throw err;
