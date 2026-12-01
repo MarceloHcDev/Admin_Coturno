@@ -21,10 +21,10 @@ export const PedidoTableHeader: React.FC = () => {
           Data do Pedido
         </th>
         <th scope="col" className="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-          Status da Compra
+          Status do Pagamento
         </th>
         <th scope="col" className="py-3 px-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-          Status de Envio
+          Status do Pedido
         </th>
         <th scope="col" className="py-3 px-4 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">
           Detalhes/Ações
