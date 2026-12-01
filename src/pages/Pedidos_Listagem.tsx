@@ -8,6 +8,7 @@ import { Pedido } from '../types/order';
 import { pedidosService } from '../services/pedidos.service';
 import { usePedidos } from '@/hooks/usePedidos';
 import { notifyOrderUpdate } from '../utils/orderSync';
+import Toast, { ToastType } from '../components/molecules/Toast';
 
 export interface PedidoFormData extends Omit<Pedido, 'valorTotal' | 'subtotal' | 'frete'> {
   valorTotal: number | string;
@@ -16,6 +17,8 @@ export interface PedidoFormData extends Omit<Pedido, 'valorTotal' | 'subtotal' |
   cliente?: string;
   enderecoTexto?: string;
   status: string;
+  initialStatus?: string;
+  trackingCode?: string;
 }
 
 export default function Pedidos_Listagem(): React.JSX.Element {
@@ -24,6 +27,11 @@ export default function Pedidos_Listagem(): React.JSX.Element {
   const [editingId, setEditingId] = useState<number | string | null>(null);
   const [editLoading, setEditLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
+  const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
+
+  const showToast = (message: string, type: ToastType = 'info') => {
+    setToast({ message, type });
+  };
 
   // Hook para obter a lista real de pedidos
   const {
@@ -41,6 +49,8 @@ export default function Pedidos_Listagem(): React.JSX.Element {
     cliente: '',
     enderecoTexto: '',
     status: 'pending',
+    initialStatus: 'pending',
+    trackingCode: '',
     statusCompra: 'Pendente',
     statusEnvio: 'Pendente',
     dataPedido: '',
@@ -120,6 +130,8 @@ export default function Pedidos_Listagem(): React.JSX.Element {
           enderecoTexto: enderecoFormatado,
           endereco: typeof end === 'object' ? end : undefined,
           status: rawStatus,
+          initialStatus: rawStatus,
+          trackingCode: source.tracking_code || source.trackingCode || '',
           statusCompra: source.statusCompra || local?.statusCompra || 'Pendente',
           statusEnvio: source.statusEnvio || local?.statusEnvio || 'Pendente',
           dataPedido: source.dataPedido || source.orderDate || source.created_at || '',
@@ -155,6 +167,8 @@ export default function Pedidos_Listagem(): React.JSX.Element {
           enderecoTexto: local.endereco?.texto || local.endereco?.logradouro || 'Endereço não informado',
           endereco: local.endereco,
           status: rawStatus,
+          initialStatus: rawStatus,
+          trackingCode: local.tracking_code || local.trackingCode || '',
           statusCompra: local.statusCompra,
           statusEnvio: local.statusEnvio,
           dataPedido: local.dataPedido,
@@ -177,38 +191,52 @@ export default function Pedidos_Listagem(): React.JSX.Element {
   const handleFormSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     if (editingId !== null) {
+      const trimmedTracking = formData.trackingCode?.trim() || '';
+      if (formData.status === 'shipped' && !trimmedTracking) {
+        showToast('Informe o código de rastreio para marcar o pedido como Enviado.', 'warning');
+        return;
+      }
+
       setSaving(true);
       try {
-        const updated: any = await pedidosService.atualizarStatus(editingId, formData.status);
+        const updated: any = await pedidosService.atualizarStatus(
+          editingId,
+          formData.status,
+          trimmedTracking || undefined,
+        );
         const orderNumber = updated?.order_number || updated?.orderNumber || (formData as any)?.orderNumber;
-        notifyOrderUpdate({ orderId: editingId, status: formData.status });
+        const savedTracking = updated?.tracking_code || updated?.trackingCode || trimmedTracking || null;
+        notifyOrderUpdate({ orderId: editingId, status: formData.status, trackingCode: savedTracking });
         if (orderNumber) {
-          notifyOrderUpdate({ orderId: orderNumber, status: formData.status });
+          notifyOrderUpdate({ orderId: orderNumber, status: formData.status, trackingCode: savedTracking });
         }
         await refetch();
+        showToast('Status do pedido atualizado com sucesso!', 'success');
+        handleCloseForm();
       } catch (e: any) {
         console.error('Erro ao atualizar status', e);
         if (e?.response?.status === 401) {
-          alert('Sua sessão de administrador expirou. Por favor, faça login novamente.');
+          showToast('Sua sessão de administrador expirou. Faça login novamente.', 'error');
           localStorage.removeItem('admin_token');
           localStorage.removeItem('admin_token_expires_at');
           window.location.href = '/login?session_expired=1';
         } else {
-          alert(e?.response?.data?.message || e?.message || 'Erro ao atualizar status do pedido.');
+          showToast(e?.response?.data?.message || e?.message || 'Erro ao atualizar status do pedido.', 'error');
         }
       } finally {
         setSaving(false);
       }
     }
-    handleCloseForm();
   };
 
   const handleDelete = async (id: string | number): Promise<void> => {
     try {
       await pedidosService.cancelar(id);
       await refetch();
-    } catch (e) {
+      showToast('Pedido cancelado com sucesso!', 'success');
+    } catch (e: any) {
       console.error('Erro ao cancelar pedido', e);
+      showToast(e?.response?.data?.message || 'Erro ao cancelar pedido.', 'error');
     }
   };
 
@@ -225,6 +253,13 @@ export default function Pedidos_Listagem(): React.JSX.Element {
 
   return (
     <div className="flex min-h-screen bg-slate-50 overflow-x-hidden">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <Sidebar activePage="pedidos" />
       <main className="flex-1 min-w-0 pl-72 pt-8 pb-10 pr-4 lg:pr-8 xl:pr-12 2xl:pr-16">
         <div className="max-w-[1600px] mx-auto space-y-6 min-w-0">
@@ -317,6 +352,10 @@ export default function Pedidos_Listagem(): React.JSX.Element {
                       </label>
                       <select
                         value={formData.status}
+                        disabled={
+                          formData.initialStatus === 'delivered' ||
+                          formData.initialStatus === 'cancelled'
+                        }
                         onChange={(e) => {
                           const val = e.target.value;
                           setFormData({
@@ -325,26 +364,70 @@ export default function Pedidos_Listagem(): React.JSX.Element {
                             statusEnvio: val === 'shipped' ? 'Enviado' : val === 'delivered' ? 'Entregue' : val === 'preparing' ? 'Em Separação' : val === 'paid' ? 'Pago' : val === 'cancelled' ? 'Cancelado' : 'Pendente',
                           });
                         }}
-                        className="p-2.5 text-sm border-2 border-indigo-500 bg-indigo-50/50 text-indigo-950 font-semibold rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer shadow-xs"
+                        className="p-2.5 text-sm border-2 border-indigo-500 bg-indigo-50/50 text-indigo-950 font-semibold rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
                       >
-                        <option value="pending" disabled={formData.statusCompra === 'Aprovado'}>
-                          ⏳ Aguardando Pagamento (Pendente)
-                        </option>
-                        <option value="paid" disabled={formData.statusCompra !== 'Aprovado'}>
-                          💳 Pagamento Aprovado (Pago)
-                        </option>
-                        <option value="preparing" disabled={formData.statusCompra !== 'Aprovado'}>
-                          📦 Em Separação Logística
-                        </option>
-                        <option value="shipped" disabled={formData.statusCompra !== 'Aprovado'}>
-                          🚚 Enviado / Em Trânsito
-                        </option>
-                        <option value="delivered" disabled={formData.statusCompra !== 'Aprovado'}>
-                          ✅ Entregue no Destino
-                        </option>
-                        <option value="cancelled">❌ Cancelado</option>
+                        {(() => {
+                          const rank: Record<string, number> = {
+                            pending: 0,
+                            paid: 1,
+                            preparing: 2,
+                            shipped: 3,
+                            delivered: 4,
+                          };
+                          const currentRank = rank[formData.initialStatus || 'pending'] ?? 0;
+                          const isFinal =
+                            formData.initialStatus === 'delivered' ||
+                            formData.initialStatus === 'cancelled';
+                          const isApproved = formData.statusCompra === 'Aprovado';
+
+                          return (
+                            <>
+                              <option value="pending" disabled={isApproved || isFinal || currentRank > 0}>
+                                ⏳ Aguardando Pagamento (Pendente)
+                              </option>
+                              <option value="paid" disabled={!isApproved || isFinal || currentRank > 1}>
+                                💳 Pagamento Aprovado (Pago)
+                              </option>
+                              <option value="preparing" disabled={!isApproved || isFinal || currentRank > 2}>
+                                📦 Em Separação Logística
+                              </option>
+                              <option value="shipped" disabled={!isApproved || isFinal || currentRank > 3}>
+                                🚚 Enviado / Em Trânsito
+                              </option>
+                              <option value="delivered" disabled={!isApproved || isFinal || currentRank > 4}>
+                                ✅ Entregue no Destino
+                              </option>
+                              <option value="cancelled" disabled={isFinal}>
+                                ❌ Cancelado
+                              </option>
+                            </>
+                          );
+                        })()}
                       </select>
                     </div>
+
+                    {(formData.status === 'shipped' || Boolean(formData.trackingCode)) && (
+                      <div className="flex flex-col space-y-1 sm:col-span-2 md:col-span-3 lg:col-span-6">
+                        <label className="text-xs font-semibold text-indigo-700 uppercase tracking-wider flex items-center justify-between">
+                          <span>
+                            Código de Rastreio {formData.status === 'shipped' ? '*' : ''}
+                          </span>
+                          <span className="text-[10px] text-indigo-600 font-normal lowercase">
+                            exibido para o cliente em Meus Pedidos
+                          </span>
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Ex: BR123456789BR"
+                          required={formData.status === 'shipped'}
+                          value={formData.trackingCode || ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, trackingCode: e.target.value })
+                          }
+                          className="p-2.5 text-sm border-2 border-indigo-300 bg-white text-slate-900 font-mono rounded-lg focus:outline-none focus:border-indigo-600"
+                        />
+                      </div>
+                    )}
 
                     {/* Endereço Completo de Entrega */}
                     <div className="flex flex-col space-y-1 sm:col-span-2 md:col-span-3 lg:col-span-6">
