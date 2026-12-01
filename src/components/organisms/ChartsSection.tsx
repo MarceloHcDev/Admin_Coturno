@@ -45,7 +45,10 @@ export function ChartsSection({
 
   // 1. Escala de Vendas (Eixo Y Esquerdo - R$)
   const maiorVenda = Math.max(...vendasMensais.map((item) => item.vendas), 0);
-  const maxValorYVendas = Math.max(Math.ceil((maiorVenda || 1000) / 1000) * 1000, 1000);
+  const maxValorYVendas = Math.max(
+    Math.ceil((maiorVenda || 1000) / 1000) * 1000,
+    1000,
+  );
 
   // 2. Escala de Pedidos (Eixo Y Direito - Unidades)
   const maiorPedido = Math.max(...vendasMensais.map((item) => item.pedidos), 0);
@@ -54,12 +57,14 @@ export function ChartsSection({
   const obterCoordenadas = (
     valor: number,
     indice: number,
-    maxValor: number
+    maxValor: number,
   ): { x: number; y: number } => {
     const totalPontos = vendasMensais.length;
     const x =
       margemEsquerda +
-      (totalPontos <= 1 ? areaLargura / 2 : (indice / (totalPontos - 1)) * areaLargura);
+      (totalPontos <= 1
+        ? areaLargura / 2
+        : (indice / (totalPontos - 1)) * areaLargura);
 
     const proporcao = maxValor > 0 ? valor / maxValor : 0;
     const y = margemSuperior + areaAltura - proporcao * areaAltura;
@@ -85,7 +90,7 @@ export function ChartsSection({
   // Configurações do gráfico de categorias
   const totalCategorias = categorias.reduce(
     (total, categoria) => total + categoria.quantidade,
-    0
+    0,
   );
 
   const PALETA_FALLBACK = [
@@ -102,7 +107,9 @@ export function ChartsSection({
     ...cat,
     corFinal: cat.cor || PALETA_FALLBACK[idx % PALETA_FALLBACK.length],
     percentualCalculado:
-      totalCategorias > 0 ? (cat.quantidade / totalCategorias) * 100 : cat.porcentagem || 0,
+      totalCategorias > 0
+        ? (cat.quantidade / totalCategorias) * 100
+        : cat.porcentagem || 0,
   }));
 
   const gerarGraficoPizza = () => {
@@ -133,7 +140,9 @@ export function ChartsSection({
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-800">Visão geral de vendas</h2>
+            <h2 className="text-base font-bold text-slate-800">
+              Visão geral de vendas
+            </h2>
             <p className="text-xs text-slate-400 mt-1">
               Acompanhamento mensal de receita (R$) e pedidos
             </p>
@@ -142,11 +151,15 @@ export function ChartsSection({
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[#D4AF37]" />
-              <span className="text-xs text-slate-500 font-medium">Receita (R$)</span>
+              <span className="text-xs text-slate-500 font-medium">
+                Receita Bruta (R$)
+              </span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-slate-700" />
-              <span className="text-xs text-slate-500 font-medium">Pedidos</span>
+              <span className="text-xs text-slate-500 font-medium">
+                Pedidos
+              </span>
             </div>
           </div>
         </div>
@@ -228,8 +241,16 @@ export function ChartsSection({
 
               {/* Pontos clicáveis / hover */}
               {vendasMensais.map((item, indice) => {
-                const pontoVenda = obterCoordenadas(item.vendas, indice, maxValorYVendas);
-                const pontoPedido = obterCoordenadas(item.pedidos, indice, maxValorYPedidos);
+                const pontoVenda = obterCoordenadas(
+                  item.vendas,
+                  indice,
+                  maxValorYVendas,
+                );
+                const pontoPedido = obterCoordenadas(
+                  item.pedidos,
+                  indice,
+                  maxValorYPedidos,
+                );
 
                 return (
                   <g
@@ -245,13 +266,22 @@ export function ChartsSection({
                       })
                     }
                   >
+                    {/* Área invisível de hover na coluna do mês */}
+                    <rect
+                      x={pontoVenda.x - 18}
+                      y={margemSuperior}
+                      width={36}
+                      height={areaAltura}
+                      fill="transparent"
+                    />
+
                     {/* Ponto Venda */}
                     <circle
                       cx={pontoVenda.x}
                       cy={pontoVenda.y}
                       r="4"
                       fill="#D4AF37"
-                      className="transition-transform hover:scale-125"
+                      className="pointer-events-none"
                     />
 
                     {/* Ponto Pedido */}
@@ -260,7 +290,7 @@ export function ChartsSection({
                       cy={pontoPedido.y}
                       r="4"
                       fill="#334155"
-                      className="transition-transform hover:scale-125"
+                      className="pointer-events-none"
                     />
 
                     {/* Rótulo do Mês no Eixo X */}
@@ -279,22 +309,42 @@ export function ChartsSection({
             </svg>
 
             {/* Tooltip ao passar o mouse sobre o ponto */}
-            {tooltip && (
-              <div
-                className="absolute pointer-events-none bg-slate-900 text-white text-xs rounded-lg py-1.5 px-3 shadow-lg z-10 -translate-x-1/2 -translate-y-full mb-2"
-                style={{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }}
-              >
-                <p className="font-bold text-amber-400">{tooltip.mes}</p>
-                <p>
-                  Receita:{" "}
-                  {tooltip.vendas.toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-                </p>
-                <p>Pedidos: {tooltip.pedidos}</p>
-              </div>
-            )}
+            {tooltip &&
+              (() => {
+                const topPct = (tooltip.y / altura) * 100;
+                const leftPct = (tooltip.x / largura) * 100;
+                const showBelow = topPct < 40;
+                const alignRight = leftPct > 82;
+                const alignLeft = leftPct < 18;
+
+                return (
+                  <div
+                    className={`absolute pointer-events-none bg-slate-900 text-white text-xs rounded-lg py-1.5 px-3 shadow-lg z-10 whitespace-nowrap ${
+                      showBelow ? "translate-y-3" : "-translate-y-full -mt-2"
+                    } ${
+                      alignRight
+                        ? "-translate-x-full"
+                        : alignLeft
+                          ? "translate-x-0"
+                          : "-translate-x-1/2"
+                    }`}
+                    style={{
+                      left: `${leftPct}%`,
+                      top: `${topPct}%`,
+                    }}
+                  >
+                    <p className="font-bold text-amber-400">{tooltip.mes}</p>
+                    <p>
+                      Receita:{" "}
+                      {tooltip.vendas.toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
+                    </p>
+                    <p>Pedidos: {tooltip.pedidos}</p>
+                  </div>
+                );
+              })()}
           </div>
         ) : (
           <p className="text-sm text-slate-400 text-center py-16">
@@ -306,8 +356,12 @@ export function ChartsSection({
       {/* Gráfico de Categorias */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
         <div className="mb-6">
-          <h2 className="text-base font-bold text-slate-800">Vendas por categoria</h2>
-          <p className="text-xs text-slate-400 mt-1">Distribuição dos pedidos por categoria</p>
+          <h2 className="text-base font-bold text-slate-800">
+            Vendas por categoria
+          </h2>
+          <p className="text-xs text-slate-400 mt-1">
+            Distribuição dos pedidos por categoria
+          </p>
         </div>
 
         {categoriasNormalizadas.length > 0 && totalCategorias > 0 ? (
@@ -323,7 +377,9 @@ export function ChartsSection({
                 <span className="text-xl font-bold text-slate-800">
                   {totalCategorias.toLocaleString("pt-BR")}
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium">Pedidos</span>
+                <span className="text-[10px] text-slate-400 font-medium">
+                  Pedidos
+                </span>
               </div>
             </div>
 
@@ -346,7 +402,8 @@ export function ChartsSection({
 
                   <div className="flex items-center gap-2 text-slate-800 whitespace-nowrap">
                     <span className="text-slate-400 text-[11px]">
-                      ({categoria.quantidade} {categoria.quantidade === 1 ? 'pedido' : 'pedidos'})
+                      ({categoria.quantidade}{" "}
+                      {categoria.quantidade === 1 ? "pedido" : "pedidos"})
                     </span>
                     <span className="font-bold">
                       {categoria.percentualCalculado.toFixed(1)}%
