@@ -32,7 +32,7 @@ export default function App() {
       <Route
         path="*"
         element={
-          <div className="flex items-center justify-center h-screen bg-slate-50 text-slate-800">
+          <div className="flex items-center justify-center h-screen bg-surface-page text-text-heading">
             <p className="text-lg font-medium">
               Página não encontrada ou em desenvolvimento.
             </p>

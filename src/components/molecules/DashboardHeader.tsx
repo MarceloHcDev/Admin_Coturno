@@ -1,5 +1,5 @@
-import React from 'react';
-import { PageTitle, PageSubtitle } from '../atoms/Icons';
+import React from "react";
+import { PageTitle, PageSubtitle } from "../atoms/Icons";
 
 export const DashboardHeader: React.FC = () => {
   return (

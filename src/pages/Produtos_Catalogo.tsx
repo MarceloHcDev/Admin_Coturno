@@ -40,7 +40,7 @@ export default function Produtos_Catalogo(): React.JSX.Element {
   } = useProdutosCatalogo();
 
   return (
-    <div className="flex min-h-screen bg-slate-50 overflow-x-hidden">
+    <div className="flex min-h-screen bg-surface-page overflow-x-hidden">
       {/* Notificação Toast */}
       {toast && (
         <Toast message={toast.message} type={toast.type} onClose={closeToast} />
@@ -66,7 +66,7 @@ export default function Produtos_Catalogo(): React.JSX.Element {
             subtitle="Gerencie o catálogo de calçados da sua loja"
             onActionClick={handleOpenCreate}
             hideButton={formMode !== null}
-            buttonClassName="bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors px-4 py-2 text-sm flex items-center shadow-sm cursor-pointer"
+            buttonClassName="bg-info-hover hover:bg-info-text text-branco font-medium rounded-lg transition-colors px-4 py-2 text-sm flex items-center shadow-sm cursor-pointer"
           />
 
           {formMode !== null ? (
@@ -87,7 +87,7 @@ export default function Produtos_Catalogo(): React.JSX.Element {
             />
           ) : (
             <>
-              <div className="w-full bg-white rounded-xl mb-3 mt-7">
+              <div className="w-full bg-branco rounded-xl mb-3 mt-7">
                 <SearchInput
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -95,12 +95,12 @@ export default function Produtos_Catalogo(): React.JSX.Element {
                 />
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 mb-4 shadow-xs">
+              <div className="bg-branco border border-border-default rounded-xl px-4 py-2.5 mb-4 shadow-xs">
                 <StockAlertLegend scope="both" />
               </div>
 
               {loading ? (
-                <div className="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500">
+                <div className="bg-branco p-8 rounded-xl border border-border-default text-center text-text-muted">
                   Carregando produtos do banco de dados...
                 </div>
               ) : (

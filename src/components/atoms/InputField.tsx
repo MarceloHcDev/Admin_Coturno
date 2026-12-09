@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface InputFieldProps {
   label: string;
@@ -12,14 +12,14 @@ export interface InputFieldProps {
 export default function InputField({
   label,
   id,
-  type = 'text',
+  type = "text",
   placeholder,
   value,
   onChange,
 }: InputFieldProps) {
   return (
     <div className="flex flex-col gap-1.5 w-full">
-      <label htmlFor={id} className="text-sm font-medium text-slate-600">
+      <label htmlFor={id} className="text-sm font-medium text-text-secondary">
         {label}
       </label>
       <input
@@ -28,7 +28,7 @@ export default function InputField({
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
+        className="w-full px-3 py-2 bg-branco border border-border-default rounded-lg text-text-primary placeholder-text-subtle focus:outline-none focus:border-info transition-colors"
       />
     </div>
   );

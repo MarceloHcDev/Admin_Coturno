@@ -74,7 +74,7 @@ export default function Login(): React.JSX.Element {
       if (axios.isAxiosError(err)) {
         setErrorMessage(
           err.response?.data?.message ||
-          "Credenciais inválidas. Verifique os dados e tente novamente."
+            "Credenciais inválidas. Verifique os dados e tente novamente.",
         );
       } else if (err instanceof Error) {
         setErrorMessage(err.message);
@@ -87,25 +87,25 @@ export default function Login(): React.JSX.Element {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white border border-black p-8 relative shadow-lg">
+    <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-branco border border-preto p-8 relative shadow-lg">
         {/* Detalhe de borda dupla no estilo da marca */}
-        <div className="absolute top-1 left-1 -z-10 w-full h-full border border-black bg-white pointer-events-none" />
+        <div className="absolute top-1 left-1 -z-10 w-full h-full border border-preto bg-branco pointer-events-none" />
 
         {/* Cabeçalho */}
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-black uppercase tracking-wider text-slate-900">
+          <h1 className="text-2xl font-black uppercase tracking-wider text-text-primary">
             Coturnos & Cia
           </h1>
-          <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mt-1">
+          <p className="text-xs font-semibold uppercase tracking-widest text-text-muted mt-1">
             Painel Administrativo
           </p>
         </div>
 
         {/* Aviso de Sessão Expirada por Inatividade */}
         {isSessionExpired && !errorMessage && (
-          <div className="mb-6 p-3.5 bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center gap-2.5 rounded">
-            <Clock size={18} className="shrink-0 text-amber-600" />
+          <div className="mb-6 p-3.5 bg-warning-bg border border-warning-border text-warning-text text-xs flex items-center gap-2.5 rounded">
+            <Clock size={18} className="shrink-0 text-warning-text" />
             <span>
               Sua sessão expirou por inatividade. Por favor, acesse novamente
               com suas credenciais.
@@ -115,25 +115,25 @@ export default function Login(): React.JSX.Element {
 
         {/* Mensagem de Erro */}
         {errorMessage && (
-          <div className="mb-6 p-3 bg-red-50 border border-red-300 text-red-700 text-xs flex items-center gap-2 rounded">
+          <div className="mb-6 p-3 bg-danger-bg border border-danger-border text-danger-text text-xs flex items-center gap-2 rounded">
             <AlertCircle size={16} className="shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {/* Dica com Credenciais de Teste */}
-        <div className="mb-6 p-3 bg-slate-50 border border-slate-200 text-slate-600 text-xs rounded">
-          <p className="font-bold text-slate-800 mb-1">
+        <div className="mb-6 p-3 bg-surface-page border border-border-default text-text-secondary text-xs rounded">
+          <p className="font-bold text-text-heading mb-1">
             Credenciais de Teste (Admin):
           </p>
           <p>
             E-mail:{" "}
-            <code className="text-black font-semibold">
+            <code className="text-preto font-semibold">
               admin@coturnosecia.com.br
             </code>
           </p>
           <p>
-            Senha: <code className="text-black font-semibold">password</code>
+            Senha: <code className="text-preto font-semibold">password</code>
           </p>
         </div>
 
@@ -142,10 +142,10 @@ export default function Login(): React.JSX.Element {
           {/* Campo E-mail */}
           <div className="flex flex-col gap-1">
             <label
-              className="text-[12px] font-extrabold tracking-wide uppercase text-slate-800"
+              className="text-[12px] font-extrabold tracking-wide uppercase text-text-heading"
               htmlFor="email"
             >
-              E-mail <span className="text-amber-600 font-extrabold">*</span>
+              E-mail <span className="text-warning-text font-extrabold">*</span>
             </label>
             <input
               id="email"
@@ -155,17 +155,17 @@ export default function Login(): React.JSX.Element {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@coturnosecia.com.br"
-              className="border border-gray-400 focus:border-black h-11 px-3 w-full outline-none transition-colors text-sm text-slate-900 bg-white"
+              className="border border-border-focus focus:border-preto h-11 px-3 w-full outline-none transition-colors text-sm text-text-primary bg-branco"
             />
           </div>
 
           {/* Campo Senha */}
           <div className="flex flex-col gap-1">
             <label
-              className="text-[12px] font-extrabold tracking-wide uppercase text-slate-800"
+              className="text-[12px] font-extrabold tracking-wide uppercase text-text-heading"
               htmlFor="password"
             >
-              Senha <span className="text-amber-600 font-extrabold">*</span>
+              Senha <span className="text-warning-text font-extrabold">*</span>
             </label>
             <div className="relative">
               <input
@@ -176,12 +176,12 @@ export default function Login(): React.JSX.Element {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="border border-gray-400 focus:border-black h-11 px-3 w-full outline-none transition-colors text-sm text-slate-900 bg-white pr-10"
+                className="border border-border-focus focus:border-preto h-11 px-3 w-full outline-none transition-colors text-sm text-text-primary bg-branco pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-subtle hover:text-preto cursor-pointer"
                 aria-label={showPassword ? "Ocultar senha" : "Exibir senha"}
               >
                 {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -191,11 +191,11 @@ export default function Login(): React.JSX.Element {
 
           {/* Botão de Envio no estilo Borda Dupla */}
           <div className="pt-2 relative">
-            <div className="absolute top-1 left-1 w-full h-full border border-black pointer-events-none" />
+            <div className="absolute top-1 left-1 w-full h-full border border-preto pointer-events-none" />
             <button
               type="submit"
               disabled={loading}
-              className="relative z-10 w-full font-bold uppercase text-xs sm:text-sm py-3.5 px-5 flex justify-between items-center border border-black bg-black text-white hover:bg-neutral-800 transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              className="relative z-10 w-full font-bold uppercase text-xs sm:text-sm py-3.5 px-5 flex justify-between items-center border border-preto bg-preto text-branco hover:bg-surface-dark-hover transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
               <span>{loading ? "Acessando..." : "Entrar no Sistema"}</span>
               <MoveRight size={18} />

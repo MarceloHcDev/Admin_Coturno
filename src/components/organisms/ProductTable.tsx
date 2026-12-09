@@ -37,190 +37,206 @@ export const ProductTable: React.FC<ProductTableProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const [hoveredProductId, setHoveredProductId] = useState<string | number | null>(null);
+  const [hoveredProductId, setHoveredProductId] = useState<
+    string | number | null
+  >(null);
 
   return (
-    <div className="w-full min-w-0 overflow-x-auto bg-white border border-slate-300 rounded-xl shadow-sm">
+    <div className="w-full min-w-0 overflow-x-auto bg-branco border border-border-strong rounded-xl shadow-sm">
       <table className="w-full border-collapse align-middle">
         <ProductTableHeader />
-        <tbody className="divide-y divide-slate-100 text-sm text-slate-800">
+        <tbody className="divide-y divide-border-light text-sm text-text-heading">
           {products.map((product, index) => {
-            const isLastRow = index >= products.length - 2 && products.length > 3;
+            const isLastRow =
+              index >= products.length - 2 && products.length > 3;
             return (
-            <tr
-              key={product.id}
-              className="hover:bg-slate-50/50 transition-colors"
-            >
-              {/* Produto */}
-              <td className="py-3 px-4 flex items-center gap-3 whitespace-nowrap">
-                <div className="w-9 h-9 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500 shrink-0">
-                  <BoxIcon className="w-5 h-5" />
-                </div>
-                <span className="font-medium text-slate-900">
-                  {product.name}
-                </span>
-              </td>
-
-              {/* Tipo do Produto */}
-              <td className="py-3 px-4 text-gray-600 whitespace-nowrap">
-                <div className="font-medium text-slate-900">{product.productType}</div>
-                {product.terrainType && (
-                  <div className="text-xs text-blue-600 font-medium">
-                    {product.terrainType}
+              <tr
+                key={product.id}
+                className="hover:bg-surface-page/50 transition-colors"
+              >
+                {/* Produto */}
+                <td className="py-3 px-4 flex items-center gap-3 whitespace-nowrap">
+                  <div className="w-9 h-9 bg-surface-muted rounded-lg flex items-center justify-center text-text-muted shrink-0">
+                    <BoxIcon className="w-5 h-5" />
                   </div>
-                )}
-              </td>
+                  <span className="font-medium text-text-primary">
+                    {product.name}
+                  </span>
+                </td>
 
-              {/* Marca / Modelo */}
-              <td className="py-3 px-4 text-gray-600 whitespace-nowrap">
-                <div className="font-medium text-slate-900">
-                  {product.brand}
-                </div>
-                <div className="text-xs text-slate-400">{product.model}</div>
-              </td>
+                {/* Tipo do Produto */}
+                <td className="py-3 px-4 text-text-secondary whitespace-nowrap">
+                  <div className="font-medium text-text-primary">
+                    {product.productType}
+                  </div>
+                  {product.terrainType && (
+                    <div className="text-xs text-info-text font-medium">
+                      {product.terrainType}
+                    </div>
+                  )}
+                </td>
 
-              {/* Preço */}
-              <td className="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">
-                <div>
-                  {Number(product.price || 0).toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-                </div>
-                {product.costPrice ? (
-                  <div className="text-xs text-slate-400 font-normal">
-                    Custo:{" "}
-                    {Number(product.costPrice).toLocaleString("pt-BR", {
+                {/* Marca / Modelo */}
+                <td className="py-3 px-4 text-text-secondary whitespace-nowrap">
+                  <div className="font-medium text-text-primary">
+                    {product.brand}
+                  </div>
+                  <div className="text-xs text-text-subtle">{product.model}</div>
+                </td>
+
+                {/* Preço */}
+                <td className="py-3 px-4 font-medium text-text-primary whitespace-nowrap">
+                  <div>
+                    {Number(product.price || 0).toLocaleString("pt-BR", {
                       style: "currency",
                       currency: "BRL",
                     })}
                   </div>
-                ) : null}
-              </td>
+                  {product.costPrice ? (
+                    <div className="text-xs text-text-subtle font-normal">
+                      Custo:{" "}
+                      {Number(product.costPrice).toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
+                    </div>
+                  ) : null}
+                </td>
 
-              {/* Estoque com Popover / Tooltip */}
-              <td className="py-3 px-4 whitespace-nowrap">
-                {(() => {
-                  const totalQty = Number(product.stock) || 0;
-                  const totalStyle = getStockAlertStyle(totalQty, "total");
-                  return (
-                    <div
-                      className="relative inline-block"
-                      onMouseEnter={() => setHoveredProductId(product.id)}
-                      onMouseLeave={() => setHoveredProductId(null)}
-                    >
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setHoveredProductId((prev) =>
-                            prev === product.id ? null : product.id
-                          );
-                        }}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-medium text-xs transition-all cursor-pointer ${totalStyle.badge}`}
-                        title={`Estoque ${totalStyle.label.toLowerCase()} — passe o mouse ou clique para ver a grade`}
+                {/* Estoque com Popover / Tooltip */}
+                <td className="py-3 px-4 whitespace-nowrap">
+                  {(() => {
+                    const totalQty = Number(product.stock) || 0;
+                    const totalStyle = getStockAlertStyle(totalQty, "total");
+                    return (
+                      <div
+                        className="relative inline-block"
+                        onMouseEnter={() => setHoveredProductId(product.id)}
+                        onMouseLeave={() => setHoveredProductId(null)}
                       >
-                        <span className={`w-1.5 h-1.5 rounded-full ${totalStyle.dot}`} />
-                        <span className="font-semibold">{product.stock} un.</span>
-                      </button>
-
-                      {/* Popover / Tooltip Flutuante */}
-                      {hoveredProductId === product.id && (
-                        <div
-                          className={`absolute left-0 z-50 w-64 p-3 bg-white rounded-xl shadow-xl border border-slate-200 text-left transition-all ${
-                            isLastRow ? "bottom-full mb-2" : "top-full mt-2"
-                          }`}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setHoveredProductId((prev) =>
+                              prev === product.id ? null : product.id,
+                            );
+                          }}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-medium text-xs transition-all cursor-pointer ${totalStyle.badge}`}
+                          title={`Estoque ${totalStyle.label.toLowerCase()} — passe o mouse ou clique para ver a grade`}
                         >
-                          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                            <span className="text-xs font-bold text-slate-800">
-                              Grade por Tamanho
-                            </span>
-                            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${totalStyle.badge}`}>
-                              Total: {product.stock} un.
-                            </span>
-                          </div>
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${totalStyle.dot}`}
+                          />
+                          <span className="font-semibold">
+                            {product.stock} un.
+                          </span>
+                        </button>
 
-                          {product.grade && product.grade.length > 0 ? (
-                            <div className="grid grid-cols-4 gap-1.5 pt-2.5">
-                              {product.grade.map((item) => {
-                                const sizeStyle = getStockAlertStyle(Number(item.stock) || 0, "size");
-                                return (
-                                  <div
-                                    key={item.size}
-                                    className={`flex flex-col items-center justify-center p-1.5 rounded-lg border text-center transition-colors ${sizeStyle.card}`}
-                                  >
-                                    <span className="text-[11px] font-bold">
-                                      Nº {item.size}
-                                    </span>
-                                    <span className={`text-[10px] font-semibold ${sizeStyle.text}`}>
-                                      {item.stock} un.
-                                    </span>
-                                  </div>
-                                );
-                              })}
+                        {/* Popover / Tooltip Flutuante */}
+                        {hoveredProductId === product.id && (
+                          <div
+                            className={`absolute left-0 z-50 w-64 p-3 bg-branco rounded-xl shadow-xl border border-border-default text-left transition-all ${
+                              isLastRow ? "bottom-full mb-2" : "top-full mt-2"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between pb-2 border-b border-border-light">
+                              <span className="text-xs font-bold text-text-heading">
+                                Grade por Tamanho
+                              </span>
+                              <span
+                                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${totalStyle.badge}`}
+                              >
+                                Total: {product.stock} un.
+                              </span>
                             </div>
-                          ) : (
-                        <div className="pt-2 text-xs text-slate-500">
-                          <p className="font-medium text-slate-700 mb-1">
-                            Tamanhos cadastrados:
-                          </p>
-                          <p className="text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                            {product.sizes || "Nenhum tamanho informado"}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                    </div>
-                  );
-                })()}
-              </td>
 
-              {/* Tamanhos */}
-              <td className="py-3 px-4 text-gray-600 whitespace-nowrap">
-                {product.sizes}
-              </td>
+                            {product.grade && product.grade.length > 0 ? (
+                              <div className="grid grid-cols-4 gap-1.5 pt-2.5">
+                                {product.grade.map((item) => {
+                                  const sizeStyle = getStockAlertStyle(
+                                    Number(item.stock) || 0,
+                                    "size",
+                                  );
+                                  return (
+                                    <div
+                                      key={item.size}
+                                      className={`flex flex-col items-center justify-center p-1.5 rounded-lg border text-center transition-colors ${sizeStyle.card}`}
+                                    >
+                                      <span className="text-[11px] font-bold">
+                                        Nº {item.size}
+                                      </span>
+                                      <span
+                                        className={`text-[10px] font-semibold ${sizeStyle.text}`}
+                                      >
+                                        {item.stock} un.
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <div className="pt-2 text-xs text-text-muted">
+                                <p className="font-medium text-text-body mb-1">
+                                  Tamanhos cadastrados:
+                                </p>
+                                <p className="text-text-secondary bg-surface-page p-2 rounded-lg border border-border-light">
+                                  {product.sizes || "Nenhum tamanho informado"}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </td>
 
-              {/* Cor */}
-              <td className="py-3 px-4 text-gray-600 whitespace-nowrap">
-                {product.color}
-              </td>
+                {/* Tamanhos */}
+                <td className="py-3 px-4 text-text-secondary whitespace-nowrap">
+                  {product.sizes}
+                </td>
 
-              {/* Status (Ativo / Inativo) */}
-              <td className="py-3 px-4 whitespace-nowrap">
-                <span
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                    product.active === "Ativo"
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                      : "bg-rose-50 text-rose-700 border border-rose-200"
-                  }`}
-                >
-                  {product.active}
-                </span>
-              </td>
+                {/* Cor */}
+                <td className="py-3 px-4 text-text-secondary whitespace-nowrap">
+                  {product.color}
+                </td>
 
-              {/* Ações */}
-              <td className="py-3 px-4 text-center whitespace-nowrap">
-                <div className="flex items-center justify-center gap-2">
-                  <div
-                    className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 transition-colors"
-                    title="Editar produto"
+                {/* Status (Ativo / Inativo) */}
+                <td className="py-3 px-4 whitespace-nowrap">
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                      product.active === "Ativo"
+                        ? "bg-success-bg text-success-text border border-success-border"
+                        : "bg-danger-bg text-danger-text border border-danger-border"
+                    }`}
                   >
-                    <EditButton onClick={() => onEdit(product.id)} />
-                  </div>
-                  {onDelete && (
+                    {product.active}
+                  </span>
+                </td>
+
+                {/* Ações */}
+                <td className="py-3 px-4 text-center whitespace-nowrap">
+                  <div className="flex items-center justify-center gap-2">
                     <div
-                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 transition-colors"
-                      title="Excluir produto"
+                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-border-default bg-branco hover:bg-info-bg hover:border-info-border transition-colors"
+                      title="Editar produto"
                     >
-                      <DeleteButton onClick={() => onDelete(product.id)} />
+                      <EditButton onClick={() => onEdit(product.id)} />
                     </div>
-                  )}
-                </div>
-              </td>
-            </tr>
-          );
-        })}
+                    {onDelete && (
+                      <div
+                        className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-border-default bg-branco hover:bg-danger-bg hover:border-danger-border transition-colors"
+                        title="Excluir produto"
+                      >
+                        <DeleteButton onClick={() => onDelete(product.id)} />
+                      </div>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

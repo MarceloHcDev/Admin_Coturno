@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import axios from "axios";
@@ -9,11 +8,11 @@ export default function ProtectedRoute(): React.JSX.Element {
   const expiresAt = localStorage.getItem("admin_token_expires_at");
 
   const isTimeExpired = Boolean(
-    expiresAt && new Date(expiresAt).getTime() <= Date.now()
+    expiresAt && new Date(expiresAt).getTime() <= Date.now(),
   );
 
   const [isValidating, setIsValidating] = useState(
-    Boolean(token) && !isTimeExpired
+    Boolean(token) && !isTimeExpired,
   );
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -42,10 +41,7 @@ export default function ProtectedRoute(): React.JSX.Element {
       } catch (error: unknown) {
         if (!isMounted) return;
 
-        if (
-          axios.isAxiosError(error) &&
-          error.response?.status === 401
-        ) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
           localStorage.removeItem("admin_token");
           localStorage.removeItem("admin_token_expires_at");
 
@@ -73,10 +69,10 @@ export default function ProtectedRoute(): React.JSX.Element {
 
   if (isValidating) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-        <div className="w-8 h-8 border-3 border-slate-300 border-t-black rounded-full animate-spin mb-3" />
+      <div className="min-h-screen bg-surface-page flex flex-col items-center justify-center p-4">
+        <div className="w-8 h-8 border-3 border-border-strong border-t-black rounded-full animate-spin mb-3" />
 
-        <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">
+        <p className="text-xs font-semibold uppercase tracking-widest text-text-muted">
           Validando sessão...
         </p>
       </div>
@@ -90,13 +86,14 @@ export default function ProtectedRoute(): React.JSX.Element {
   if (validationError) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
-        <p className="text-sm text-slate-600 mb-4">
-          Não foi possível validar sua sessão. Verifique sua conexão ou tente novamente.
+        <p className="text-sm text-text-secondary mb-4">
+          Não foi possível validar sua sessão. Verifique sua conexão ou tente
+          novamente.
         </p>
 
         <button
           onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-black text-white rounded-md"
+          className="px-4 py-2 bg-preto text-branco rounded-md"
         >
           Tentar novamente
         </button>

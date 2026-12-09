@@ -12,17 +12,29 @@ const ITEMS_BY_SCOPE: Record<
   total: {
     title: "Estoque geral:",
     ranges: [
-      { label: "Crítico (≤ 10)", dot: "bg-red-500", text: "text-red-700" },
-      { label: "Atenção (11–24)", dot: "bg-amber-500", text: "text-amber-700" },
-      { label: "Saudável (≥ 25)", dot: "bg-emerald-500", text: "text-emerald-700" },
+      { label: "Crítico (≤ 10)", dot: "bg-danger", text: "text-danger-text" },
+      {
+        label: "Atenção (11–24)",
+        dot: "bg-warning",
+        text: "text-warning-text",
+      },
+      {
+        label: "Saudável (≥ 25)",
+        dot: "bg-success",
+        text: "text-success-text",
+      },
     ],
   },
   size: {
     title: "Por tamanho:",
     ranges: [
-      { label: "Crítico (≤ 3)", dot: "bg-red-500", text: "text-red-700" },
-      { label: "Atenção (4–9)", dot: "bg-amber-500", text: "text-amber-700" },
-      { label: "Saudável (≥ 10)", dot: "bg-emerald-500", text: "text-emerald-700" },
+      { label: "Crítico (≤ 3)", dot: "bg-danger", text: "text-danger-text" },
+      { label: "Atenção (4–9)", dot: "bg-warning", text: "text-warning-text" },
+      {
+        label: "Saudável (≥ 10)",
+        dot: "bg-success",
+        text: "text-success-text",
+      },
     ],
   },
 };
@@ -30,16 +42,15 @@ const ITEMS_BY_SCOPE: Record<
 export const StockAlertLegend: React.FC<StockAlertLegendProps> = ({
   scope = "both",
 }) => {
-  const scopes: StockScope[] =
-    scope === "both" ? ["total", "size"] : [scope];
+  const scopes: StockScope[] = scope === "both" ? ["total", "size"] : [scope];
 
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-slate-600">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-text-secondary">
       {scopes.map((key) => {
         const group = ITEMS_BY_SCOPE[key];
         return (
           <div key={key} className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-slate-700">{group.title}</span>
+            <span className="font-semibold text-text-body">{group.title}</span>
             {group.ranges.map((item) => (
               <span
                 key={item.label}

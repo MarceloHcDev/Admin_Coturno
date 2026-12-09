@@ -31,11 +31,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ activePage }) => {
       {/* Topo: Logo e Menu */}
       <div className="space-y-8">
         <div className="px-6 flex items-center justify-between">
-          <span className="text-white font-barlow font-bold text-2xl tracking-wide">
+          <span className="text-branco font-barlow font-bold text-2xl tracking-wide">
             Coturnos & Cia
           </span>
           <button
-            className="text-gray-400 hover:text-white sm:hidden"
+            className="text-text-subtle hover:text-branco sm:hidden"
             aria-label="Fechar menu"
             type="button"
           >
@@ -117,9 +117,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ activePage }) => {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-gray-400 hover:bg-zinc-900 hover:text-white rounded-lg transition-colors group"
+          className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-text-subtle hover:bg-pretoclaro hover:text-branco rounded-lg transition-colors group"
         >
-          <LogoutIcon className="w-5 h-5 text-gray-400 group-hover:text-white" />
+          <LogoutIcon className="w-5 h-5 text-text-subtle group-hover:text-branco" />
           <span>Sair</span>
         </button>
       </div>

@@ -431,8 +431,7 @@ export function useProdutosCatalogo() {
       if (existing) {
         existing.count += 1;
       } else {
-        const formatted =
-          rawBrand.charAt(0).toUpperCase() + rawBrand.slice(1);
+        const formatted = rawBrand.charAt(0).toUpperCase() + rawBrand.slice(1);
         topMarcasMap.set(key, { label: formatted, count: 1 });
       }
     }
@@ -453,8 +452,7 @@ export function useProdutosCatalogo() {
       if (existing) {
         existing.count += 1;
       } else {
-        const formatted =
-          rawType.charAt(0).toUpperCase() + rawType.slice(1);
+        const formatted = rawType.charAt(0).toUpperCase() + rawType.slice(1);
         topTiposMap.set(key, { label: formatted, count: 1 });
       }
     }

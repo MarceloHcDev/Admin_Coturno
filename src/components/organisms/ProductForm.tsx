@@ -179,8 +179,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   };
 
   return (
-    <div className="w-full bg-white p-6 rounded-xl border border-slate-100 shadow-sm space-y-6">
-      <h2 className="text-xl font-bold text-slate-900">
+    <div className="w-full bg-branco p-6 rounded-xl border border-border-light shadow-sm space-y-6">
+      <h2 className="text-xl font-bold text-text-primary">
         {formMode === "edit" ? "Editar Produto" : "Cadastrar Novo Produto"}
       </h2>
 
@@ -188,13 +188,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {/* Nome do Produto */}
           <div className="flex flex-col space-y-1">
-            <label className="text-sm font-medium text-slate-600">
+            <label className="text-sm font-medium text-text-secondary">
               Nome do Produto
             </label>
             <input
               type="text"
               placeholder="Ex: Coturno Tático Militar"
-              className="p-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900"
+              className="p-2 border border-border-default rounded-lg focus:outline-none focus:border-info text-text-primary"
               value={formData.name}
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
@@ -205,7 +205,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
           {/* Tipo do Produto */}
           <div ref={tipoRef} className="flex flex-col space-y-1 relative">
-            <label className="text-sm font-medium text-slate-600">
+            <label className="text-sm font-medium text-text-secondary">
               Tipo do produto
             </label>
             <input
@@ -222,24 +222,24 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               onClick={() =>
                 setActivePopup((prev) => (prev === "tipo" ? null : "tipo"))
               }
-              className={`w-full p-2 border rounded-lg bg-white text-left flex items-center justify-between transition-colors cursor-pointer focus:outline-none ${
+              className={`w-full p-2 border rounded-lg bg-branco text-left flex items-center justify-between transition-colors cursor-pointer focus:outline-none ${
                 activePopup === "tipo"
-                  ? "border-blue-500 ring-2 ring-blue-500/15"
-                  : "border-slate-200 hover:border-slate-300"
+                  ? "border-info ring-2 ring-info/15"
+                  : "border-border-default hover:border-border-strong"
               }`}
             >
               <span
                 className={
                   formData.productType
-                    ? "text-slate-900 font-medium"
-                    : "text-slate-400"
+                    ? "text-text-primary font-medium"
+                    : "text-text-subtle"
                 }
               >
                 {formData.productType || "Selecione o tipo do produto..."}
               </span>
               <svg
-                className={`w-4 h-4 text-slate-400 transition-transform duration-150 ${
-                  activePopup === "tipo" ? "rotate-180 text-blue-600" : ""
+                className={`w-4 h-4 text-text-subtle transition-transform duration-150 ${
+                  activePopup === "tipo" ? "rotate-180 text-info-text" : ""
                 }`}
                 fill="none"
                 viewBox="0 0 24 24"
@@ -255,10 +255,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             </button>
 
             {activePopup === "tipo" && (
-              <div className="absolute top-full left-0 mt-1 z-30 w-full min-w-64 p-3 bg-white rounded-xl shadow-xl border border-slate-200 space-y-3">
+              <div className="absolute top-full left-0 mt-1 z-30 w-full min-w-64 p-3 bg-branco rounded-xl shadow-xl border border-border-default space-y-3">
                 {PRODUCT_TYPE_GROUPS.map((group) => (
                   <div key={group.label}>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-text-subtle mb-1.5">
                       {group.label}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -277,8 +277,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                             }}
                             className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                               isSelected
-                                ? "bg-blue-600 text-white border-blue-600 font-semibold shadow-xs"
-                                : "bg-slate-50 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border-slate-200"
+                                ? "bg-info-hover text-branco border-info-hover font-semibold shadow-xs"
+                                : "bg-surface-page hover:bg-info-bg hover:text-info-text text-text-body border-border-default"
                             }`}
                           >
                             {tipo}
@@ -294,13 +294,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
           {/* Tipo de Terreno */}
           <div ref={terrenoRef} className="flex flex-col space-y-1 relative">
-            <label className="text-sm font-medium text-slate-600">
+            <label className="text-sm font-medium text-text-secondary">
               Tipo de Terreno
             </label>
             <input
               type="text"
               placeholder="Selecione ou digite o terreno..."
-              className="p-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900 bg-white"
+              className="p-2 border border-border-default rounded-lg focus:outline-none focus:border-info text-text-primary bg-branco"
               value={formData.terrainType}
               onFocus={() => setActivePopup("terreno")}
               onClick={() => setActivePopup("terreno")}
@@ -312,12 +312,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               }
             />
             {activePopup === "terreno" && (
-              <div className="absolute top-full left-0 mt-1 z-30 w-full min-w-60 p-2.5 bg-white rounded-xl shadow-xl border border-slate-200 animate-in fade-in duration-100">
-                <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100">
-                  <span className="text-[11px] font-bold text-slate-700">
+              <div className="absolute top-full left-0 mt-1 z-30 w-full min-w-60 p-2.5 bg-branco rounded-xl shadow-xl border border-border-default animate-in fade-in duration-100">
+                <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-border-light">
+                  <span className="text-[11px] font-bold text-text-body">
                     Opções de Terreno:
                   </span>
-                  <span className="text-[10px] text-blue-600 font-medium">
+                  <span className="text-[10px] text-info-text font-medium">
                     Clique para selecionar ou digite
                   </span>
                 </div>
@@ -341,15 +341,15 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                         formData.terrainType?.toLowerCase() ===
                         terreno.toLowerCase()
-                          ? "bg-blue-600 text-white border-blue-600 font-semibold shadow-xs"
-                          : "bg-slate-50 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border-slate-200"
+                          ? "bg-info-hover text-branco border-info-hover font-semibold shadow-xs"
+                          : "bg-surface-page hover:bg-info-bg hover:text-info-text text-text-body border-border-default"
                       }`}
                     >
                       {terreno}
                     </button>
                   ))}
                 </div>
-                <div className="pt-2 mt-2 border-t border-slate-100 text-[10px] text-slate-400">
+                <div className="pt-2 mt-2 border-t border-border-light text-[10px] text-text-subtle">
                   💡 Clique em uma opção acima ou digite livremente no campo.
                 </div>
               </div>
@@ -358,11 +358,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
           {/* Modelo */}
           <div className="flex flex-col space-y-1">
-            <label className="text-sm font-medium text-slate-600">Modelo</label>
+            <label className="text-sm font-medium text-text-secondary">Modelo</label>
             <input
               type="text"
               placeholder="Ex: Combat X"
-              className="p-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900"
+              className="p-2 border border-border-default rounded-lg focus:outline-none focus:border-info text-text-primary"
               value={formData.model}
               onChange={(e) =>
                 setFormData({ ...formData, model: e.target.value })
@@ -372,11 +372,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
           {/* Marca */}
           <div ref={marcaRef} className="flex flex-col space-y-1 relative">
-            <label className="text-sm font-medium text-slate-600">Marca</label>
+            <label className="text-sm font-medium text-text-secondary">Marca</label>
             <input
               type="text"
               placeholder="Selecione ou digite a marca..."
-              className="p-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900 bg-white"
+              className="p-2 border border-border-default rounded-lg focus:outline-none focus:border-info text-text-primary bg-branco"
               value={formData.brand}
               onFocus={() => setActivePopup("marca")}
               onClick={() => setActivePopup("marca")}
@@ -386,12 +386,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               required
             />
             {activePopup === "marca" && topMarcas && topMarcas.length > 0 && (
-              <div className="absolute top-full left-0 mt-1 z-30 w-full min-w-60 p-2.5 bg-white rounded-xl shadow-xl border border-slate-200 animate-in fade-in duration-100">
-                <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100">
-                  <span className="text-[11px] font-bold text-slate-700">
+              <div className="absolute top-full left-0 mt-1 z-30 w-full min-w-60 p-2.5 bg-branco rounded-xl shadow-xl border border-border-default animate-in fade-in duration-100">
+                <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-border-light">
+                  <span className="text-[11px] font-bold text-text-body">
                     Mais frequentes:
                   </span>
-                  <span className="text-[10px] text-blue-600 font-medium">
+                  <span className="text-[10px] text-info-text font-medium">
                     Clique para selecionar ou digite
                   </span>
                 </div>
@@ -406,15 +406,15 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                         formData.brand?.toLowerCase() === marca.toLowerCase()
-                          ? "bg-blue-600 text-white border-blue-600 font-semibold shadow-xs"
-                          : "bg-slate-50 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border-slate-200"
+                          ? "bg-info-hover text-branco border-info-hover font-semibold shadow-xs"
+                          : "bg-surface-page hover:bg-info-bg hover:text-info-text text-text-body border-border-default"
                       }`}
                     >
                       {marca}
                     </button>
                   ))}
                 </div>
-                <div className="pt-2 mt-2 border-t border-slate-100 text-[10px] text-slate-400">
+                <div className="pt-2 mt-2 border-t border-border-light text-[10px] text-text-subtle">
                   💡 Clique em uma opção acima ou digite livremente no campo.
                 </div>
               </div>
@@ -423,14 +423,14 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
           {/* Preço de Venda */}
           <div className="flex flex-col space-y-1">
-            <label className="text-sm font-medium text-slate-600">
+            <label className="text-sm font-medium text-text-secondary">
               Preço de Venda (R$)
             </label>
             <input
               type="number"
               step="0.01"
               placeholder="0.00"
-              className="p-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900"
+              className="p-2 border border-border-default rounded-lg focus:outline-none focus:border-info text-text-primary"
               value={formData.price}
               onChange={(e) =>
                 setFormData({ ...formData, price: e.target.value })
@@ -441,7 +441,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
           {/* Preço de Custo */}
           <div className="flex flex-col space-y-1">
-            <label className="text-sm font-medium text-slate-600">
+            <label className="text-sm font-medium text-text-secondary">
               Preço de Custo (R$)
             </label>
             <input
@@ -449,12 +449,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               step="0.01"
               min="0"
               placeholder="0.00"
-              className={`p-2 border rounded-lg focus:outline-none text-slate-900 ${
+              className={`p-2 border rounded-lg focus:outline-none text-text-primary ${
                 formData.costPrice !== "" &&
                 Number(formData.price) > 0 &&
                 Number(formData.costPrice) >= Number(formData.price)
-                  ? "border-red-400 focus:border-red-500 bg-red-50/40"
-                  : "border-slate-200 focus:border-blue-500"
+                  ? "border-danger focus:border-danger bg-danger-bg/40"
+                  : "border-border-default focus:border-info"
               }`}
               value={formData.costPrice}
               onChange={(e) =>
@@ -464,7 +464,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             {formData.costPrice !== "" &&
               Number(formData.price) > 0 &&
               Number(formData.costPrice) >= Number(formData.price) && (
-                <span className="text-xs text-red-600 font-medium">
+                <span className="text-xs text-danger-hover font-medium">
                   O preço de custo deve ser menor que o preço de venda.
                 </span>
               )}
@@ -472,13 +472,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
           {/* Cor */}
           <div className="flex flex-col space-y-1">
-            <label className="text-sm font-medium text-slate-600">
+            <label className="text-sm font-medium text-text-secondary">
               Cor Predominante
             </label>
             <input
               type="text"
               placeholder="Ex: Preto"
-              className="p-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900"
+              className="p-2 border border-border-default rounded-lg focus:outline-none focus:border-info text-text-primary"
               value={formData.color}
               onChange={(e) =>
                 setFormData({ ...formData, color: e.target.value })
@@ -489,24 +489,31 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         </div>
 
         {/* Grade de Numeração e Estoque por Tamanho (35 ao 46) */}
-        <div className="flex flex-col space-y-3 p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl">
+        <div className="flex flex-col space-y-3 p-4 bg-surface-page/80 border border-border-default/80 rounded-xl">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <label className="text-sm font-bold text-slate-800">
+                <label className="text-sm font-bold text-text-heading">
                   Grade de Numeração e Estoque por Tamanho (35 ao 46)
                 </label>
                 {(() => {
-                  const totalStyle = getStockAlertStyle(totalGradeStock, "total");
+                  const totalStyle = getStockAlertStyle(
+                    totalGradeStock,
+                    "total",
+                  );
                   return (
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full border ${totalStyle.badge}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${totalStyle.dot}`} />
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full border ${totalStyle.badge}`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${totalStyle.dot}`}
+                      />
                       Total: {totalGradeStock} pares
                     </span>
                   );
                 })()}
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-text-muted mt-0.5">
                 Defina a quantidade exata para cada numeração. Os tamanhos com
                 quantidade maior que zero serão exibidos na loja.
               </p>
@@ -517,18 +524,18 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               <button
                 type="button"
                 onClick={() => handleApplyDefault37to44(5)}
-                className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg font-medium transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 bg-branco hover:bg-surface-muted text-text-body border border-border-default rounded-lg font-medium transition-colors cursor-pointer"
                 title="Aplica 5 unidades nos tamanhos de 37 a 44 e zera os outros"
               >
                 Padrão (37 ao 44)
               </button>
 
-              <div className="flex items-center bg-white border border-slate-200 rounded-lg overflow-hidden">
+              <div className="flex items-center bg-branco border border-border-default rounded-lg overflow-hidden">
                 <input
                   type="number"
                   min="0"
                   placeholder="Qtd"
-                  className="w-12 px-1.5 py-1 text-center text-slate-800 outline-none text-xs"
+                  className="w-12 px-1.5 py-1 text-center text-text-heading outline-none text-xs"
                   value={bulkQuantity}
                   onChange={(e) => setBulkQuantity(e.target.value)}
                 />
@@ -538,7 +545,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     const q = Math.max(0, parseInt(bulkQuantity || "0", 10));
                     handleApplyToAll(q);
                   }}
-                  className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium border-l border-slate-200 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 bg-surface-muted hover:bg-surface-subtle text-text-body font-medium border-l border-border-default transition-colors cursor-pointer"
                 >
                   Aplicar a Todos
                 </button>
@@ -547,7 +554,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="px-2 py-1.5 text-rose-600 hover:bg-rose-50 rounded-lg font-medium transition-colors cursor-pointer"
+                className="px-2 py-1.5 text-danger-text hover:bg-danger-bg rounded-lg font-medium transition-colors cursor-pointer"
               >
                 Zerar
               </button>
@@ -571,7 +578,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     type="number"
                     min="0"
                     max="9999"
-                    className="w-full text-center mt-1 p-1 text-sm font-semibold border border-slate-200 rounded focus:border-blue-500 focus:outline-none text-slate-900 bg-white"
+                    className="w-full text-center mt-1 p-1 text-sm font-semibold border border-border-default rounded focus:border-info focus:outline-none text-text-primary bg-branco"
                     value={qty === 0 ? "" : qty}
                     placeholder="0"
                     onChange={(e) => {
@@ -582,27 +589,29 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       handleSizeStockChange(size, isNaN(val) ? 0 : val);
                     }}
                   />
-                  <span className={`text-[10px] font-medium mt-0.5 ${sizeStyle.text}`}>
+                  <span
+                    className={`text-[10px] font-medium mt-0.5 ${sizeStyle.text}`}
+                  >
                     {qty} un.
                   </span>
                 </div>
               );
             })}
           </div>
-          <div className="pt-1 border-t border-slate-200/70">
+          <div className="pt-1 border-t border-border-default/70">
             <StockAlertLegend scope="both" />
           </div>
         </div>
 
         {/* Descrição */}
         <div className="flex flex-col space-y-1">
-          <label className="text-sm font-medium text-slate-600">
+          <label className="text-sm font-medium text-text-secondary">
             Descrição
           </label>
           <textarea
             rows={3}
             placeholder="Digite os detalhes e especificações do produto..."
-            className="p-2 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-900"
+            className="p-2 border border-border-default rounded-lg focus:outline-none focus:border-info text-text-primary"
             value={formData.description}
             onChange={(e) =>
               setFormData({ ...formData, description: e.target.value })
@@ -612,7 +621,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
         {/* Status do Produto */}
         <div className="flex flex-col space-y-1">
-          <label className="text-sm font-medium text-slate-600">
+          <label className="text-sm font-medium text-text-secondary">
             Status do Produto
           </label>
           <div className="flex space-x-4">
@@ -621,8 +630,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               onClick={() => setFormData({ ...formData, active: "Ativo" })}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors border cursor-pointer ${
                 formData.active === "Ativo"
-                  ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  ? "bg-success-hover text-branco border-success-hover shadow-sm"
+                  : "bg-branco text-text-body border-border-default hover:bg-surface-page"
               }`}
             >
               Ativo
@@ -632,8 +641,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               onClick={() => setFormData({ ...formData, active: "Inativo" })}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors border cursor-pointer ${
                 formData.active === "Inativo"
-                  ? "bg-rose-600 text-white border-rose-600 shadow-sm"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  ? "bg-danger-hover text-branco border-danger-hover shadow-sm"
+                  : "bg-branco text-text-body border-border-default hover:bg-surface-page"
               }`}
             >
               Inativo
@@ -644,20 +653,20 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         {/* Seção de Fotos do Produto com Validação Visual */}
         <div className="space-y-4 pt-2">
           {/* Status Geral de Fotos */}
-          <div className="flex items-center justify-between pb-1 border-b border-slate-100">
+          <div className="flex items-center justify-between pb-1 border-b border-border-light">
             <div>
-              <span className="text-sm font-bold text-slate-800">
+              <span className="text-sm font-bold text-text-heading">
                 Fotos do Produto
               </span>
-              <span className="text-xs text-slate-400 ml-2">
+              <span className="text-xs text-text-subtle ml-2">
                 (Mínimo 2, Máximo 6 fotos)
               </span>
             </div>
             <span
               className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
                 totalFotosAtivas >= 2 && totalFotosAtivas <= 6
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : "bg-amber-50 text-amber-700 border-amber-200"
+                  ? "bg-success-bg text-success-text border-success-border"
+                  : "bg-warning-bg text-warning-text border-warning-border"
               }`}
             >
               {totalFotosAtivas} de 6 fotos{" "}
@@ -667,13 +676,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
           {/* Fotos Atuais do Banco (se em edição) */}
           {formMode === "edit" && existingImages.length > 0 && (
-            <div className="flex flex-col space-y-2 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+            <div className="flex flex-col space-y-2 p-4 bg-surface-page border border-border-default rounded-xl">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-body">
                   Fotos Atuais Cadastradas ({existingImages.length})
                 </span>
-                <span className="text-xs text-slate-500">
-                  Clique no <span className="font-bold text-red-600">×</span>{" "}
+                <span className="text-xs text-text-muted">
+                  Clique no <span className="font-bold text-danger-hover">×</span>{" "}
                   para remover fotos do banco
                 </span>
               </div>
@@ -681,21 +690,21 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 {existingImages.map((imgUrl, idx) => (
                   <div
                     key={idx}
-                    className="relative group rounded-xl overflow-hidden border border-slate-200 bg-white shadow-xs w-24 h-24 flex flex-col items-center justify-center shrink-0 transition-transform hover:scale-102"
+                    className="relative group rounded-xl overflow-hidden border border-border-default bg-branco shadow-xs w-24 h-24 flex flex-col items-center justify-center shrink-0 transition-transform hover:scale-102"
                   >
                     <img
                       src={imgUrl}
                       alt={`Foto atual #${idx + 1}`}
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute bottom-0 inset-x-0 bg-slate-950/70 text-[10px] text-white text-center py-0.5 font-semibold">
+                    <span className="absolute bottom-0 inset-x-0 bg-surface-dark/70 text-[10px] text-branco text-center py-0.5 font-semibold">
                       #{idx + 1} Atual
                     </span>
                     {onRemoveExistingImage && (
                       <button
                         type="button"
                         onClick={() => onRemoveExistingImage(idx)}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/80 hover:bg-red-600 text-white flex items-center justify-center text-xs font-bold transition-colors cursor-pointer shadow-sm"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-surface-dark/80 hover:bg-danger-hover text-branco flex items-center justify-center text-xs font-bold transition-colors cursor-pointer shadow-sm"
                         title="Remover esta foto do produto"
                       >
                         ×
@@ -713,8 +722,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               <label
                 className={`border font-medium px-4 py-2 rounded-lg transition-colors text-sm flex items-center justify-center gap-1.5 ${
                   slotsRestantes > 0
-                    ? "cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200"
-                    : "cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200 opacity-60"
+                    ? "cursor-pointer bg-surface-muted hover:bg-surface-subtle text-text-body border-border-default"
+                    : "cursor-not-allowed bg-surface-muted text-text-subtle border-border-default opacity-60"
                 }`}
               >
                 <span className="font-bold">+</span>
@@ -735,7 +744,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 />
               </label>
 
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-text-muted">
                 {slotsRestantes > 0
                   ? `Você ainda pode selecionar mais ${slotsRestantes} foto(s) para completar.`
                   : "Limite máximo de 6 fotos atingido."}
@@ -745,35 +754,35 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             {/* Mini Thumbnails Visuais das Novas Fotos Selecionadas */}
             {selectedFiles.length > 0 && (
               <div className="space-y-1 pt-1">
-                <span className="text-xs font-semibold text-slate-600">
+                <span className="text-xs font-semibold text-text-secondary">
                   Novas fotos adicionadas para envio ({selectedFiles.length}):
                 </span>
                 <div className="flex flex-wrap gap-3 pt-1">
                   {selectedFiles.map((file, idx) => (
                     <div
                       key={`${file.name}-${idx}`}
-                      className="relative group flex flex-col items-center bg-white border border-slate-200 hover:border-blue-400 rounded-xl p-1.5 shadow-xs transition-all w-28 shrink-0"
+                      className="relative group flex flex-col items-center bg-branco border border-border-default hover:border-info rounded-xl p-1.5 shadow-xs transition-all w-28 shrink-0"
                     >
-                      <div className="w-full h-24 rounded-lg overflow-hidden bg-slate-100 relative">
+                      <div className="w-full h-24 rounded-lg overflow-hidden bg-surface-muted relative">
                         <img
                           src={previewUrls[idx]}
                           alt={file.name}
                           className="w-full h-full object-cover"
                         />
-                        <span className="absolute top-1 left-1 bg-blue-600 text-white font-bold text-[10px] px-1.5 py-0.5 rounded shadow-xs">
+                        <span className="absolute top-1 left-1 bg-info-hover text-branco font-bold text-[10px] px-1.5 py-0.5 rounded shadow-xs">
                           Nova #{idx + 1}
                         </span>
                         <button
                           type="button"
                           onClick={() => onRemoveFile(idx)}
-                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/70 hover:bg-red-600 text-white flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-surface-dark/70 hover:bg-danger-hover text-branco flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
                           title="Remover esta foto"
                         >
                           ×
                         </button>
                       </div>
                       <span
-                        className="text-[11px] text-slate-600 truncate w-full text-center mt-1.5 px-0.5"
+                        className="text-[11px] text-text-secondary truncate w-full text-center mt-1.5 px-0.5"
                         title={file.name}
                       >
                         {file.name}
@@ -787,11 +796,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         </div>
 
         {/* Botões de Ação */}
-        <div className="flex space-x-3 pt-4 border-t border-slate-100">
+        <div className="flex space-x-3 pt-4 border-t border-border-light">
           <button
             type="submit"
             disabled={saving || totalFotosAtivas < 2 || totalFotosAtivas > 6}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+            className="px-4 py-2 bg-info-hover hover:bg-info-text text-branco font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
           >
             {saving
               ? "Salvando..."
@@ -802,7 +811,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium rounded-lg transition-colors cursor-pointer"
+            className="px-4 py-2 bg-surface-subtle hover:bg-surface-hover text-text-body font-medium rounded-lg transition-colors cursor-pointer"
           >
             Cancelar
           </button>

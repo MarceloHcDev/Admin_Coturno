@@ -25,20 +25,20 @@ export const Toast: React.FC<ToastProps> = ({
 
   const styles = {
     success: {
-      bg: "bg-emerald-50 border-emerald-200 text-emerald-900",
-      icon: <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />,
+      bg: "bg-success-bg border-success-border text-success-text",
+      icon: <CheckCircle2 className="w-5 h-5 text-success-text shrink-0" />,
     },
     error: {
-      bg: "bg-rose-50 border-rose-200 text-rose-900",
-      icon: <XCircle className="w-5 h-5 text-rose-600 shrink-0" />,
+      bg: "bg-danger-bg border-danger-border text-danger-text",
+      icon: <XCircle className="w-5 h-5 text-danger-text shrink-0" />,
     },
     warning: {
-      bg: "bg-amber-50 border-amber-200 text-amber-900",
-      icon: <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />,
+      bg: "bg-warning-bg border-warning-border text-warning-text",
+      icon: <AlertTriangle className="w-5 h-5 text-warning-text shrink-0" />,
     },
     info: {
-      bg: "bg-blue-50 border-blue-200 text-blue-900",
-      icon: <Info className="w-5 h-5 text-blue-600 shrink-0" />,
+      bg: "bg-info-bg border-info-border text-info-text",
+      icon: <Info className="w-5 h-5 text-info-text shrink-0" />,
     },
   }[type];
 
@@ -52,7 +52,7 @@ export const Toast: React.FC<ToastProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="ml-auto text-slate-400 hover:text-slate-700 p-0.5 rounded transition-colors cursor-pointer"
+          className="ml-auto text-text-subtle hover:text-text-body p-0.5 rounded transition-colors cursor-pointer"
           title="Fechar"
         >
           <X className="w-4 h-4" />

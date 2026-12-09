@@ -242,7 +242,10 @@ export const StoreImagesForm: React.FC = () => {
           setUploadedUrls(urlsMap);
         }
       } catch (err) {
-        console.error("Não foi possível carregar as imagens prévias da loja:", err);
+        console.error(
+          "Não foi possível carregar as imagens prévias da loja:",
+          err,
+        );
       }
     };
 
@@ -353,11 +356,11 @@ export const StoreImagesForm: React.FC = () => {
   const renderSlideGroup = (slide: CarouselSlideGroup) => (
     <div
       key={`${slide.desktop.key}-${slide.mobile.key}`}
-      className="rounded-xl border border-gray-200 bg-white p-4 space-y-3"
+      className="rounded-xl border border-border-default bg-branco p-4 space-y-3"
     >
-      <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-        <h3 className="text-sm font-semibold text-gray-800">{slide.title}</h3>
-        <span className="text-xs text-gray-400">Desktop + Mobile</span>
+      <div className="flex items-center justify-between border-b border-border-light pb-2">
+        <h3 className="text-sm font-semibold text-text-heading">{slide.title}</h3>
+        <span className="text-xs text-text-subtle">Desktop + Mobile</span>
       </div>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <ImageUploadInput
@@ -385,15 +388,15 @@ export const StoreImagesForm: React.FC = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-8 bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-10"
+      className="space-y-8 bg-branco p-6 rounded-lg shadow-sm border border-border-default mb-10"
     >
       {/* Seção 1: Banner Principal (Hero) */}
-      <section className="border-b border-gray-200 pb-6 space-y-4">
+      <section className="border-b border-border-default pb-6 space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-gray-800 mb-1">
+          <h2 className="text-lg font-semibold text-text-heading mb-1">
             1. Hero - Banner Principal (Home)
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-text-muted">
             Imagens de destaque principal exibidas no topo do site (3 slides com
             versão Desktop e Mobile).
           </p>
@@ -402,12 +405,12 @@ export const StoreImagesForm: React.FC = () => {
       </section>
 
       {/* Seção 2: Carrossel Promocional */}
-      <section className="border-b border-gray-200 pb-6 space-y-4">
+      <section className="border-b border-border-default pb-6 space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-gray-800 mb-1">
+          <h2 className="text-lg font-semibold text-text-heading mb-1">
             2. Carrossel Promocional
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-text-muted">
             Banner secundário rotativo para campanhas de desconto ou lançamentos
             (3 slides com versão Desktop e Mobile).
           </p>
@@ -416,12 +419,12 @@ export const StoreImagesForm: React.FC = () => {
       </section>
 
       {/* Seção 3: Coleção 1 */}
-      <section className="border-b border-gray-200 pb-6 space-y-4">
+      <section className="border-b border-border-default pb-6 space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-gray-800 mb-1">
+          <h2 className="text-lg font-semibold text-text-heading mb-1">
             3. Coleção 1
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-text-muted">
             Primeira imagem ilustrativa de coleção em destaque na página
             inicial.
           </p>
@@ -438,12 +441,12 @@ export const StoreImagesForm: React.FC = () => {
       </section>
 
       {/* Seção 4: Coleção 2 */}
-      <section className="border-b border-gray-200 pb-6 space-y-4">
+      <section className="border-b border-border-default pb-6 space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-gray-800 mb-1">
+          <h2 className="text-lg font-semibold text-text-heading mb-1">
             4. Coleção 2
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-text-muted">
             Segunda imagem ilustrativa de coleção em destaque na página inicial.
           </p>
         </div>
@@ -459,12 +462,12 @@ export const StoreImagesForm: React.FC = () => {
       </section>
 
       {/* Seção 5: Banner Básicos Indispensáveis */}
-      <section className="border-b border-gray-200 pb-6 space-y-4">
+      <section className="border-b border-border-default pb-6 space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-gray-800 mb-1">
+          <h2 className="text-lg font-semibold text-text-heading mb-1">
             5. Banner Básicos Indispensáveis
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-text-muted">
             Banner vertical lateral da vitrine de Básicos Indispensáveis.
           </p>
         </div>
@@ -482,10 +485,10 @@ export const StoreImagesForm: React.FC = () => {
       {/* Seção 6: Banner Nossa Linha Elite */}
       <section className="pb-2 space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-gray-800 mb-1">
+          <h2 className="text-lg font-semibold text-text-heading mb-1">
             6. Banner Nossa Linha Elite
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-text-muted">
             Banner vertical lateral da vitrine da Linha Elite.
           </p>
         </div>
@@ -504,10 +507,11 @@ export const StoreImagesForm: React.FC = () => {
       {statusMessage && (
         <div
           role="alert"
-          className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium ${statusMessage.type === "success"
-              ? "bg-green-50 text-green-700 border border-green-200"
-              : "bg-red-50 text-red-700 border border-red-200"
-            }`}
+          className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium ${
+            statusMessage.type === "success"
+              ? "bg-success-bg text-success-text border border-success-border"
+              : "bg-danger-bg text-danger-text border border-danger-border"
+          }`}
         >
           {statusMessage.type === "success" ? (
             <svg
@@ -543,8 +547,8 @@ export const StoreImagesForm: React.FC = () => {
       )}
 
       {/* Ações do Formulário */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-100">
-        <span className="text-xs text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border-light">
+        <span className="text-xs text-text-muted">
           {selectedCount === 0
             ? "Nenhuma imagem nova selecionada"
             : `${selectedCount} ${selectedCount === 1 ? "imagem selecionada" : "imagens selecionadas"} para envio`}
@@ -553,7 +557,7 @@ export const StoreImagesForm: React.FC = () => {
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-2.5 bg-blue-900 hover:bg-zinc-800 disabled:bg-blue-900/60 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg transition-colors shadow-sm inline-flex items-center gap-2 cursor-pointer"
+          className="px-6 py-2.5 bg-info-text hover:bg-surface-dark-hover disabled:bg-info-text/60 disabled:cursor-not-allowed text-branco font-medium text-sm rounded-lg transition-colors shadow-sm inline-flex items-center gap-2 cursor-pointer"
         >
           {loading && (
             <svg

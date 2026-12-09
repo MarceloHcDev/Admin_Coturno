@@ -12,19 +12,29 @@ import { Pedido, PedidoFilters } from "../types/order";
  * - `refetch`: reexecuta a listagem (útil após atualizar ou cancelar).
  * - `page` / `setPage`: controle de paginação simples.
  */
-export function usePedidos(initialPage = 1, perPage = 20, initialFilters?: PedidoFilters) {
+export function usePedidos(
+  initialPage = 1,
+  perPage = 20,
+  initialFilters?: PedidoFilters,
+) {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState<number>(initialPage);
-  const [filters, setFilters] = useState<PedidoFilters | undefined>(initialFilters);
+  const [filters, setFilters] = useState<PedidoFilters | undefined>(
+    initialFilters,
+  );
   const [totalPages, setTotalPages] = useState<number>(1);
 
   const fetchPedidos = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const { data, meta } = await pedidosService.listar(page, perPage, filters);
+      const { data, meta } = await pedidosService.listar(
+        page,
+        perPage,
+        filters,
+      );
       setPedidos(data);
       if (meta?.last_page) {
         setTotalPages(meta.last_page);

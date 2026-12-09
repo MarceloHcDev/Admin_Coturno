@@ -1,16 +1,19 @@
 // src/pages/Pedidos_Listagem.tsx
-import React, { useState, FormEvent } from 'react';
-import Sidebar from '../components/organisms/Sidebar';
-import PageHeader from '../components/molecules/PageHeader';
-import SearchInput from '../components/atoms/SearchInput';
-import PedidoTable from '../components/organisms/PedidoTable';
-import { Pedido } from '../types/order';
-import { pedidosService } from '../services/pedidos.service';
-import { usePedidos } from '@/hooks/usePedidos';
-import { notifyOrderUpdate } from '../utils/orderSync';
-import Toast, { ToastType } from '../components/molecules/Toast';
+import React, { useState, FormEvent } from "react";
+import Sidebar from "../components/organisms/Sidebar";
+import PageHeader from "../components/molecules/PageHeader";
+import SearchInput from "../components/atoms/SearchInput";
+import PedidoTable from "../components/organisms/PedidoTable";
+import { Pedido } from "../types/order";
+import { pedidosService } from "../services/pedidos.service";
+import { usePedidos } from "@/hooks/usePedidos";
+import { notifyOrderUpdate } from "../utils/orderSync";
+import Toast, { ToastType } from "../components/molecules/Toast";
 
-export interface PedidoFormData extends Omit<Pedido, 'valorTotal' | 'subtotal' | 'frete'> {
+export interface PedidoFormData extends Omit<
+  Pedido,
+  "valorTotal" | "subtotal" | "frete"
+> {
   valorTotal: number | string;
   subtotal?: number | string;
   frete?: number | string;
@@ -22,40 +25,38 @@ export interface PedidoFormData extends Omit<Pedido, 'valorTotal' | 'subtotal' |
 }
 
 export default function Pedidos_Listagem(): React.JSX.Element {
-  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [searchTerm, setSearchTerm] = useState<string>("");
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [editingId, setEditingId] = useState<number | string | null>(null);
   const [editLoading, setEditLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
-  const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
+  const [toast, setToast] = useState<{
+    message: string;
+    type: ToastType;
+  } | null>(null);
 
-  const showToast = (message: string, type: ToastType = 'info') => {
+  const showToast = (message: string, type: ToastType = "info") => {
     setToast({ message, type });
   };
 
   // Hook para obter a lista real de pedidos
-  const {
-    pedidos,
-    loading,
-    error,
-    refetch,
-  } = usePedidos(1, 20, { busca: '' });
+  const { pedidos, loading, error, refetch } = usePedidos(1, 20, { busca: "" });
 
   const [formData, setFormData] = useState<PedidoFormData>({
-    id: '',
-    valorTotal: '',
-    subtotal: '',
-    frete: '',
-    cliente: '',
-    enderecoTexto: '',
-    status: 'pending',
-    initialStatus: 'pending',
-    trackingCode: '',
-    statusCompra: 'Pendente',
-    statusEnvio: 'Pendente',
-    dataPedido: '',
-    usuarioId: '',
-    enderecoId: '',
+    id: "",
+    valorTotal: "",
+    subtotal: "",
+    frete: "",
+    cliente: "",
+    enderecoTexto: "",
+    status: "pending",
+    initialStatus: "pending",
+    trackingCode: "",
+    statusCompra: "Pendente",
+    statusEnvio: "Pendente",
+    dataPedido: "",
+    usuarioId: "",
+    enderecoId: "",
     produtos_do_pedido: [],
   });
 
@@ -75,51 +76,78 @@ export default function Pedidos_Listagem(): React.JSX.Element {
         const calcSubtotal = itens.reduce((acc: number, item: any) => {
           const preco = Number(
             item.precoUnitario ??
-            item.unitPrice ??
-            item.unit_price ??
-            item.produto?.preco ??
-            item.produto?.preco_produto ??
-            0
+              item.unitPrice ??
+              item.unit_price ??
+              item.produto?.preco ??
+              item.produto?.preco_produto ??
+              0,
           );
           const qtd = Number(item.quantidade ?? item.quantity ?? 1);
-          return acc + (preco * qtd);
+          return acc + preco * qtd;
         }, 0);
 
-        const valorTotal = Number(source.valorTotal ?? source.totalAmount ?? source.total_amount ?? 0);
-        const freteRecebido = Number(source.frete ?? source.shippingFee ?? source.shipping_fee ?? 0);
-        const subtotal = Number(source.subtotal ?? (calcSubtotal > 0 ? calcSubtotal : valorTotal));
-        const frete = freteRecebido > 0 ? freteRecebido : (valorTotal > subtotal ? valorTotal - subtotal : 0);
+        const valorTotal = Number(
+          source.valorTotal ?? source.totalAmount ?? source.total_amount ?? 0,
+        );
+        const freteRecebido = Number(
+          source.frete ?? source.shippingFee ?? source.shipping_fee ?? 0,
+        );
+        const subtotal = Number(
+          source.subtotal ?? (calcSubtotal > 0 ? calcSubtotal : valorTotal),
+        );
+        const frete =
+          freteRecebido > 0
+            ? freteRecebido
+            : valorTotal > subtotal
+              ? valorTotal - subtotal
+              : 0;
 
         // Nome do cliente
         const clienteNome =
           source.cliente ||
           local?.cliente ||
-          (source.user ? `${source.user.first_name || ''} ${source.user.last_name || ''}`.trim() : '') ||
-          `Cliente #${source.usuarioId || source.user_id || ''}`;
+          (source.user
+            ? `${source.user.first_name || ""} ${source.user.last_name || ""}`.trim()
+            : "") ||
+          `Cliente #${source.usuarioId || source.user_id || ""}`;
 
         // Endereço formatado completo
         const end = source.endereco || local?.endereco;
-        let enderecoFormatado = '';
-        if (typeof end === 'string') {
+        let enderecoFormatado = "";
+        if (typeof end === "string") {
           enderecoFormatado = end;
         } else if (end?.texto) {
           enderecoFormatado = end.texto;
         } else if (end?.logradouro) {
           const partes = [
-            `${end.logradouro}${end.numero ? `, ${end.numero}` : ''}`,
-            end.complemento ? `(${end.complemento})` : '',
-            end.bairro ? `- ${end.bairro}` : '',
-            end.cidade && end.estado ? `- ${end.cidade}/${end.estado}` : (end.cidade || ''),
-            end.cep ? `- CEP: ${end.cep}` : '',
+            `${end.logradouro}${end.numero ? `, ${end.numero}` : ""}`,
+            end.complemento ? `(${end.complemento})` : "",
+            end.bairro ? `- ${end.bairro}` : "",
+            end.cidade && end.estado
+              ? `- ${end.cidade}/${end.estado}`
+              : end.cidade || "",
+            end.cep ? `- CEP: ${end.cep}` : "",
           ].filter(Boolean);
-          enderecoFormatado = partes.join(' ');
+          enderecoFormatado = partes.join(" ");
         } else if (source.shipping_street) {
-          enderecoFormatado = `${source.shipping_street}, ${source.shipping_number || 'S/N'}${source.shipping_complement ? ` (${source.shipping_complement})` : ''} - ${source.shipping_neighborhood || ''}, ${source.shipping_city || ''}/${source.shipping_state || ''} - CEP: ${source.shipping_zip_code || ''}`;
+          enderecoFormatado = `${source.shipping_street}, ${source.shipping_number || "S/N"}${source.shipping_complement ? ` (${source.shipping_complement})` : ""} - ${source.shipping_neighborhood || ""}, ${source.shipping_city || ""}/${source.shipping_state || ""} - CEP: ${source.shipping_zip_code || ""}`;
         } else {
-          enderecoFormatado = 'Endereço não informado';
+          enderecoFormatado = "Endereço não informado";
         }
 
-        const rawStatus = source.status || (source.statusEnvio === 'Enviado' ? 'shipped' : source.statusEnvio === 'Entregue' ? 'delivered' : source.statusEnvio === 'Cancelado' ? 'cancelled' : source.statusEnvio === 'Em Separação' ? 'preparing' : source.statusEnvio === 'Pago' ? 'paid' : 'pending');
+        const rawStatus =
+          source.status ||
+          (source.statusEnvio === "Enviado"
+            ? "shipped"
+            : source.statusEnvio === "Entregue"
+              ? "delivered"
+              : source.statusEnvio === "Cancelado"
+                ? "cancelled"
+                : source.statusEnvio === "Em Separação"
+                  ? "preparing"
+                  : source.statusEnvio === "Pago"
+                    ? "paid"
+                    : "pending");
 
         setFormData({
           id: source.id,
@@ -128,35 +156,57 @@ export default function Pedidos_Listagem(): React.JSX.Element {
           frete,
           cliente: clienteNome,
           enderecoTexto: enderecoFormatado,
-          endereco: typeof end === 'object' ? end : undefined,
+          endereco: typeof end === "object" ? end : undefined,
           status: rawStatus,
           initialStatus: rawStatus,
-          trackingCode: source.tracking_code || source.trackingCode || '',
-          statusCompra: source.statusCompra || local?.statusCompra || 'Pendente',
-          statusEnvio: source.statusEnvio || local?.statusEnvio || 'Pendente',
-          dataPedido: source.dataPedido || source.orderDate || source.created_at || '',
-          usuarioId: source.usuarioId || source.user_id || '',
-          enderecoId: source.enderecoId || source.address_id || '',
+          trackingCode: source.tracking_code || source.trackingCode || "",
+          statusCompra:
+            source.statusCompra || local?.statusCompra || "Pendente",
+          statusEnvio: source.statusEnvio || local?.statusEnvio || "Pendente",
+          dataPedido:
+            source.dataPedido || source.orderDate || source.created_at || "",
+          usuarioId: source.usuarioId || source.user_id || "",
+          enderecoId: source.enderecoId || source.address_id || "",
           produtos_do_pedido: itens,
         });
         setIsEditing(true);
       }
     } catch (e) {
-      console.error('Erro ao buscar detalhes do pedido via API, tentando da lista local:', e);
+      console.error(
+        "Erro ao buscar detalhes do pedido via API, tentando da lista local:",
+        e,
+      );
       // Fallback: se a rota individual falhar, usa os dados já carregados na lista
       const local: any = pedidos.find((p) => String(p.id) === String(id));
       if (local) {
         const itens = local.produtos_do_pedido || [];
         const calcSubtotal = itens.reduce((acc: number, item: any) => {
-          const preco = Number(item.precoUnitario ?? item.unitPrice ?? item.produto?.preco ?? 0);
+          const preco = Number(
+            item.precoUnitario ?? item.unitPrice ?? item.produto?.preco ?? 0,
+          );
           const qtd = Number(item.quantidade ?? 1);
-          return acc + (preco * qtd);
+          return acc + preco * qtd;
         }, 0);
         const valorTotal = Number(local.valorTotal || 0);
         const frete = Number(local.frete ?? local.shippingFee ?? 0);
-        const subtotal = Number(local.subtotal ?? (calcSubtotal > 0 ? calcSubtotal : valorTotal));
-        const freteFinal = frete > 0 ? frete : (valorTotal > subtotal ? valorTotal - subtotal : 0);
-        const rawStatus = local.status || (local.statusEnvio === 'Enviado' ? 'shipped' : local.statusEnvio === 'Entregue' ? 'delivered' : local.statusEnvio === 'Cancelado' ? 'cancelled' : local.statusEnvio === 'Em Separação' ? 'preparing' : local.statusEnvio === 'Pago' ? 'paid' : 'pending');
+        const subtotal = Number(
+          local.subtotal ?? (calcSubtotal > 0 ? calcSubtotal : valorTotal),
+        );
+        const freteFinal =
+          frete > 0 ? frete : valorTotal > subtotal ? valorTotal - subtotal : 0;
+        const rawStatus =
+          local.status ||
+          (local.statusEnvio === "Enviado"
+            ? "shipped"
+            : local.statusEnvio === "Entregue"
+              ? "delivered"
+              : local.statusEnvio === "Cancelado"
+                ? "cancelled"
+                : local.statusEnvio === "Em Separação"
+                  ? "preparing"
+                  : local.statusEnvio === "Pago"
+                    ? "paid"
+                    : "pending");
 
         setFormData({
           id: local.id,
@@ -164,11 +214,14 @@ export default function Pedidos_Listagem(): React.JSX.Element {
           subtotal,
           frete: freteFinal,
           cliente: local.cliente || `Cliente #${local.usuarioId}`,
-          enderecoTexto: local.endereco?.texto || local.endereco?.logradouro || 'Endereço não informado',
+          enderecoTexto:
+            local.endereco?.texto ||
+            local.endereco?.logradouro ||
+            "Endereço não informado",
           endereco: local.endereco,
           status: rawStatus,
           initialStatus: rawStatus,
-          trackingCode: local.tracking_code || local.trackingCode || '',
+          trackingCode: local.tracking_code || local.trackingCode || "",
           statusCompra: local.statusCompra,
           statusEnvio: local.statusEnvio,
           dataPedido: local.dataPedido,
@@ -188,12 +241,17 @@ export default function Pedidos_Listagem(): React.JSX.Element {
     setEditingId(null);
   };
 
-  const handleFormSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
+  const handleFormSubmit = async (
+    e: FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
     e.preventDefault();
     if (editingId !== null) {
-      const trimmedTracking = formData.trackingCode?.trim() || '';
-      if (formData.status === 'shipped' && !trimmedTracking) {
-        showToast('Informe o código de rastreio para marcar o pedido como Enviado.', 'warning');
+      const trimmedTracking = formData.trackingCode?.trim() || "";
+      if (formData.status === "shipped" && !trimmedTracking) {
+        showToast(
+          "Informe o código de rastreio para marcar o pedido como Enviado.",
+          "warning",
+        );
         return;
       }
 
@@ -204,24 +262,47 @@ export default function Pedidos_Listagem(): React.JSX.Element {
           formData.status,
           trimmedTracking || undefined,
         );
-        const orderNumber = updated?.order_number || updated?.orderNumber || (formData as any)?.orderNumber;
-        const savedTracking = updated?.tracking_code || updated?.trackingCode || trimmedTracking || null;
-        notifyOrderUpdate({ orderId: editingId, status: formData.status, trackingCode: savedTracking });
+        const orderNumber =
+          updated?.order_number ||
+          updated?.orderNumber ||
+          (formData as any)?.orderNumber;
+        const savedTracking =
+          updated?.tracking_code ||
+          updated?.trackingCode ||
+          trimmedTracking ||
+          null;
+        notifyOrderUpdate({
+          orderId: editingId,
+          status: formData.status,
+          trackingCode: savedTracking,
+        });
         if (orderNumber) {
-          notifyOrderUpdate({ orderId: orderNumber, status: formData.status, trackingCode: savedTracking });
+          notifyOrderUpdate({
+            orderId: orderNumber,
+            status: formData.status,
+            trackingCode: savedTracking,
+          });
         }
         await refetch();
-        showToast('Status do pedido atualizado com sucesso!', 'success');
+        showToast("Status do pedido atualizado com sucesso!", "success");
         handleCloseForm();
       } catch (e: any) {
-        console.error('Erro ao atualizar status', e);
+        console.error("Erro ao atualizar status", e);
         if (e?.response?.status === 401) {
-          showToast('Sua sessão de administrador expirou. Faça login novamente.', 'error');
-          localStorage.removeItem('admin_token');
-          localStorage.removeItem('admin_token_expires_at');
-          window.location.href = '/login?session_expired=1';
+          showToast(
+            "Sua sessão de administrador expirou. Faça login novamente.",
+            "error",
+          );
+          localStorage.removeItem("admin_token");
+          localStorage.removeItem("admin_token_expires_at");
+          window.location.href = "/login?session_expired=1";
         } else {
-          showToast(e?.response?.data?.message || e?.message || 'Erro ao atualizar status do pedido.', 'error');
+          showToast(
+            e?.response?.data?.message ||
+              e?.message ||
+              "Erro ao atualizar status do pedido.",
+            "error",
+          );
         }
       } finally {
         setSaving(false);
@@ -233,10 +314,13 @@ export default function Pedidos_Listagem(): React.JSX.Element {
     try {
       await pedidosService.cancelar(id);
       await refetch();
-      showToast('Pedido cancelado com sucesso!', 'success');
+      showToast("Pedido cancelado com sucesso!", "success");
     } catch (e: any) {
-      console.error('Erro ao cancelar pedido', e);
-      showToast(e?.response?.data?.message || 'Erro ao cancelar pedido.', 'error');
+      console.error("Erro ao cancelar pedido", e);
+      showToast(
+        e?.response?.data?.message || "Erro ao cancelar pedido.",
+        "error",
+      );
     }
   };
 
@@ -245,14 +329,15 @@ export default function Pedidos_Listagem(): React.JSX.Element {
     return (
       String(pedido.id).toLowerCase().includes(term) ||
       (pedido.statusEnvio && pedido.statusEnvio.toLowerCase().includes(term)) ||
-      (pedido.statusCompra && pedido.statusCompra.toLowerCase().includes(term)) ||
+      (pedido.statusCompra &&
+        pedido.statusCompra.toLowerCase().includes(term)) ||
       (pedido.cliente && pedido.cliente.toLowerCase().includes(term)) ||
       String(pedido.usuarioId).toLowerCase().includes(term)
     );
   });
 
   return (
-    <div className="flex min-h-screen bg-slate-50 overflow-x-hidden">
+    <div className="flex min-h-screen bg-surface-page overflow-x-hidden">
       {toast && (
         <Toast
           message={toast.message}
@@ -271,100 +356,135 @@ export default function Pedidos_Listagem(): React.JSX.Element {
 
           {/* Modal / Formulário de edição flutuante / pop-up */}
           {isEditing && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
-              <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-dark/50 backdrop-blur-sm animate-fade-in">
+              <div className="w-full max-w-4xl bg-branco rounded-2xl shadow-2xl border border-border-light max-h-[90vh] flex flex-col overflow-hidden">
                 {/* Cabeçalho do Modal */}
-                <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <div className="px-6 py-4 border-b border-border-light flex items-center justify-between bg-surface-page/50">
                   <div>
-                    <h2 className="text-xl font-bold text-slate-900">
+                    <h2 className="text-xl font-bold text-text-primary">
                       Detalhes do Pedido #{formData.id}
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Atualize o status de entrega e visualize os itens do pedido
+                    <p className="text-xs text-text-muted mt-0.5">
+                      Atualize o status de entrega e visualize os itens do
+                      pedido
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleCloseForm}
-                    className="text-slate-400 hover:text-slate-600 rounded-lg p-1.5 transition-colors"
+                    className="text-text-subtle hover:text-text-secondary rounded-lg p-1.5 transition-colors"
                   >
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
                     </svg>
                   </button>
                 </div>
 
                 {/* Conteúdo do Modal */}
-                <form onSubmit={handleFormSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+                <form
+                  onSubmit={handleFormSubmit}
+                  className="flex-1 overflow-y-auto p-6 space-y-6"
+                >
                   {/* Grade Completa: Pedido, Cliente, Endereço, Frete e Valores */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                     {/* ID do Pedido */}
                     <div className="flex flex-col space-y-1 lg:col-span-2">
-                      <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                         ID do Pedido
                       </label>
                       <input
                         type="text"
                         disabled
                         value={formData.id}
-                        className="p-2.5 text-sm border border-slate-200 rounded-lg bg-slate-100 text-slate-600 cursor-not-allowed font-mono"
+                        className="p-2.5 text-sm border border-border-default rounded-lg bg-surface-muted text-text-secondary cursor-not-allowed font-mono"
                       />
                     </div>
 
                     {/* Nome do Cliente */}
                     <div className="flex flex-col space-y-1 lg:col-span-2">
-                      <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                        <svg className="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      <label className="text-xs font-semibold text-text-body uppercase tracking-wider flex items-center gap-1.5">
+                        <svg
+                          className="w-3.5 h-3.5 text-indigo"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
                         </svg>
                         <span>Nome do Cliente</span>
                       </label>
                       <input
                         type="text"
                         disabled
-                        value={formData.cliente || 'Cliente não identificado'}
-                        className="p-2.5 text-sm border border-slate-200 rounded-lg bg-slate-100 text-slate-900 font-semibold cursor-not-allowed"
+                        value={formData.cliente || "Cliente não identificado"}
+                        className="p-2.5 text-sm border border-border-default rounded-lg bg-surface-muted text-text-primary font-semibold cursor-not-allowed"
                       />
                     </div>
 
                     {/* Status do Pagamento (Somente leitura - atualizado via Mercado Pago) */}
                     <div className="flex flex-col space-y-1 lg:col-span-2">
-                      <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                         Status do Pagamento
                       </label>
                       <input
                         type="text"
                         disabled
-                        value={formData.statusCompra || 'Pendente'}
-                        className="p-2.5 text-sm border border-slate-200 rounded-lg bg-slate-100 text-slate-800 font-semibold cursor-not-allowed"
+                        value={formData.statusCompra || "Pendente"}
+                        className="p-2.5 text-sm border border-border-default rounded-lg bg-surface-muted text-text-heading font-semibold cursor-not-allowed"
                       />
                     </div>
 
                     {/* Status Geral do Pedido (Bloqueado até pagamento aprovado) */}
                     <div className="flex flex-col space-y-1 lg:col-span-4">
-                      <label className="text-xs font-semibold text-indigo-700 uppercase tracking-wider flex items-center justify-between">
+                      <label className="text-xs font-semibold text-indigo-text uppercase tracking-wider flex items-center justify-between">
                         <span>Status do Pedido</span>
-                        <span className="text-[10px] text-indigo-600 font-normal lowercase">
-                          {formData.statusCompra === 'Aprovado'
-                            ? 'sincroniza cliente'
-                            : 'bloqueado até pagamento aprovado'}
+                        <span className="text-[10px] text-indigo-text font-normal lowercase">
+                          {formData.statusCompra === "Aprovado"
+                            ? "sincroniza cliente"
+                            : "bloqueado até pagamento aprovado"}
                         </span>
                       </label>
                       <select
                         value={formData.status}
                         disabled={
-                          formData.initialStatus === 'delivered' ||
-                          formData.initialStatus === 'cancelled'
+                          formData.initialStatus === "delivered" ||
+                          formData.initialStatus === "cancelled"
                         }
                         onChange={(e) => {
                           const val = e.target.value;
                           setFormData({
                             ...formData,
                             status: val,
-                            statusEnvio: val === 'shipped' ? 'Enviado' : val === 'delivered' ? 'Entregue' : val === 'preparing' ? 'Em Separação' : val === 'paid' ? 'Pago' : val === 'cancelled' ? 'Cancelado' : 'Pendente',
+                            statusEnvio:
+                              val === "shipped"
+                                ? "Enviado"
+                                : val === "delivered"
+                                  ? "Entregue"
+                                  : val === "preparing"
+                                    ? "Em Separação"
+                                    : val === "paid"
+                                      ? "Pago"
+                                      : val === "cancelled"
+                                        ? "Cancelado"
+                                        : "Pendente",
                           });
                         }}
-                        className="p-2.5 text-sm border-2 border-indigo-500 bg-indigo-50/50 text-indigo-950 font-semibold rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="p-2.5 text-sm border-2 border-indigo bg-indigo-bg/50 text-indigo-text font-semibold rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-hover cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         {(() => {
                           const rank: Record<string, number> = {
@@ -374,27 +494,54 @@ export default function Pedidos_Listagem(): React.JSX.Element {
                             shipped: 3,
                             delivered: 4,
                           };
-                          const currentRank = rank[formData.initialStatus || 'pending'] ?? 0;
+                          const currentRank =
+                            rank[formData.initialStatus || "pending"] ?? 0;
                           const isFinal =
-                            formData.initialStatus === 'delivered' ||
-                            formData.initialStatus === 'cancelled';
-                          const isApproved = formData.statusCompra === 'Aprovado';
+                            formData.initialStatus === "delivered" ||
+                            formData.initialStatus === "cancelled";
+                          const isApproved =
+                            formData.statusCompra === "Aprovado";
 
                           return (
                             <>
-                              <option value="pending" disabled={isApproved || isFinal || currentRank > 0}>
+                              <option
+                                value="pending"
+                                disabled={
+                                  isApproved || isFinal || currentRank > 0
+                                }
+                              >
                                 ⏳ Aguardando Pagamento (Pendente)
                               </option>
-                              <option value="paid" disabled={!isApproved || isFinal || currentRank > 1}>
+                              <option
+                                value="paid"
+                                disabled={
+                                  !isApproved || isFinal || currentRank > 1
+                                }
+                              >
                                 💳 Pagamento Aprovado (Pago)
                               </option>
-                              <option value="preparing" disabled={!isApproved || isFinal || currentRank > 2}>
+                              <option
+                                value="preparing"
+                                disabled={
+                                  !isApproved || isFinal || currentRank > 2
+                                }
+                              >
                                 📦 Em Separação Logística
                               </option>
-                              <option value="shipped" disabled={!isApproved || isFinal || currentRank > 3}>
+                              <option
+                                value="shipped"
+                                disabled={
+                                  !isApproved || isFinal || currentRank > 3
+                                }
+                              >
                                 🚚 Enviado / Em Trânsito
                               </option>
-                              <option value="delivered" disabled={!isApproved || isFinal || currentRank > 4}>
+                              <option
+                                value="delivered"
+                                disabled={
+                                  !isApproved || isFinal || currentRank > 4
+                                }
+                              >
                                 ✅ Entregue no Destino
                               </option>
                               <option value="cancelled" disabled={isFinal}>
@@ -406,156 +553,235 @@ export default function Pedidos_Listagem(): React.JSX.Element {
                       </select>
                     </div>
 
-                    {(formData.status === 'shipped' || Boolean(formData.trackingCode)) && (
+                    {(formData.status === "shipped" ||
+                      Boolean(formData.trackingCode)) && (
                       <div className="flex flex-col space-y-1 sm:col-span-2 md:col-span-3 lg:col-span-6">
-                        <label className="text-xs font-semibold text-indigo-700 uppercase tracking-wider flex items-center justify-between">
+                        <label className="text-xs font-semibold text-indigo-text uppercase tracking-wider flex items-center justify-between">
                           <span>
-                            Código de Rastreio {formData.status === 'shipped' ? '*' : ''}
+                            Código de Rastreio{" "}
+                            {formData.status === "shipped" ? "*" : ""}
                           </span>
-                          <span className="text-[10px] text-indigo-600 font-normal lowercase">
+                          <span className="text-[10px] text-indigo-text font-normal lowercase">
                             exibido para o cliente em Meus Pedidos
                           </span>
                         </label>
                         <input
                           type="text"
                           placeholder="Ex: BR123456789BR"
-                          required={formData.status === 'shipped'}
-                          value={formData.trackingCode || ''}
+                          required={formData.status === "shipped"}
+                          value={formData.trackingCode || ""}
                           onChange={(e) =>
-                            setFormData({ ...formData, trackingCode: e.target.value })
+                            setFormData({
+                              ...formData,
+                              trackingCode: e.target.value,
+                            })
                           }
-                          className="p-2.5 text-sm border-2 border-indigo-300 bg-white text-slate-900 font-mono rounded-lg focus:outline-none focus:border-indigo-600"
+                          className="p-2.5 text-sm border-2 border-indigo-border bg-branco text-text-primary font-mono rounded-lg focus:outline-none focus:border-indigo-hover"
                         />
                       </div>
                     )}
 
                     {/* Endereço Completo de Entrega */}
                     <div className="flex flex-col space-y-1 sm:col-span-2 md:col-span-3 lg:col-span-6">
-                      <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                        <svg className="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <label className="text-xs font-semibold text-text-body uppercase tracking-wider flex items-center gap-1.5">
+                        <svg
+                          className="w-3.5 h-3.5 text-indigo"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
                         </svg>
                         <span>Endereço de Entrega</span>
                       </label>
                       <input
                         type="text"
                         disabled
-                        value={formData.enderecoTexto || 'Endereço não informado'}
-                        className="p-2.5 text-sm border border-slate-200 rounded-lg bg-slate-100 text-slate-800 cursor-not-allowed font-medium"
+                        value={
+                          formData.enderecoTexto || "Endereço não informado"
+                        }
+                        className="p-2.5 text-sm border border-border-default rounded-lg bg-surface-muted text-text-heading cursor-not-allowed font-medium"
                       />
                     </div>
 
                     {/* Subtotal dos Itens */}
                     <div className="flex flex-col space-y-1 lg:col-span-2">
-                      <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                         Subtotal (Itens)
                       </label>
                       <input
                         type="text"
                         disabled
-                        value={Number(formData.subtotal || 0).toLocaleString('pt-BR', {
-                          style: 'currency',
-                          currency: 'BRL',
-                        })}
-                        className="p-2.5 text-sm border border-slate-200 rounded-lg bg-slate-100 text-slate-800 font-medium cursor-not-allowed"
+                        value={Number(formData.subtotal || 0).toLocaleString(
+                          "pt-BR",
+                          {
+                            style: "currency",
+                            currency: "BRL",
+                          },
+                        )}
+                        className="p-2.5 text-sm border border-border-default rounded-lg bg-surface-muted text-text-heading font-medium cursor-not-allowed"
                       />
                     </div>
 
                     {/* Valor do Frete */}
                     <div className="flex flex-col space-y-1 lg:col-span-2">
-                      <label className="text-xs font-semibold text-indigo-700 uppercase tracking-wider flex items-center justify-between">
+                      <label className="text-xs font-semibold text-indigo-text uppercase tracking-wider flex items-center justify-between">
                         <span className="flex items-center gap-1">
-                          <svg className="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1m-6 0a1 1 0 102 0m-2 0a1 1 0 112 0m8 0a1 1 0 102 0m-2 0a1 1 0 112 0" />
+                          <svg
+                            className="w-3.5 h-3.5 text-indigo"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1m-6 0a1 1 0 102 0m-2 0a1 1 0 112 0m8 0a1 1 0 102 0m-2 0a1 1 0 112 0"
+                            />
                           </svg>
                           Valor do Frete
                         </span>
-                        <span className="text-[10px] text-indigo-600 font-semibold lowercase">incluso</span>
+                        <span className="text-[10px] text-indigo-text font-semibold lowercase">
+                          incluso
+                        </span>
                       </label>
                       <input
                         type="text"
                         disabled
-                        value={Number(formData.frete || 0).toLocaleString('pt-BR', {
-                          style: 'currency',
-                          currency: 'BRL',
-                        })}
-                        className="p-2.5 text-sm border border-indigo-200 bg-indigo-50/60 text-indigo-900 font-semibold cursor-not-allowed"
+                        value={Number(formData.frete || 0).toLocaleString(
+                          "pt-BR",
+                          {
+                            style: "currency",
+                            currency: "BRL",
+                          },
+                        )}
+                        className="p-2.5 text-sm border border-indigo-border bg-indigo-bg/60 text-indigo-text font-semibold cursor-not-allowed"
                       />
                     </div>
 
                     {/* Valor Total */}
                     <div className="flex flex-col space-y-1 lg:col-span-2">
-                      <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center justify-between">
+                      <label className="text-xs font-semibold text-text-body uppercase tracking-wider flex items-center justify-between">
                         <span>Valor Total</span>
-                        <span className="text-[10px] text-slate-500 font-normal">subtotal + frete</span>
+                        <span className="text-[10px] text-text-muted font-normal">
+                          subtotal + frete
+                        </span>
                       </label>
                       <input
                         type="text"
                         disabled
-                        value={Number(formData.valorTotal || 0).toLocaleString('pt-BR', {
-                          style: 'currency',
-                          currency: 'BRL',
-                        })}
-                        className="p-2.5 text-sm border-2 border-slate-300 rounded-lg bg-slate-100 text-slate-950 font-bold cursor-not-allowed text-base"
+                        value={Number(formData.valorTotal || 0).toLocaleString(
+                          "pt-BR",
+                          {
+                            style: "currency",
+                            currency: "BRL",
+                          },
+                        )}
+                        className="p-2.5 text-sm border-2 border-border-strong rounded-lg bg-surface-muted text-text-primary font-bold cursor-not-allowed"
                       />
                     </div>
                   </div>
 
                   {/* Exibição dos Produtos do Pedido */}
                   <div className="space-y-3 pt-2">
-                    <h3 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center justify-between">
+                    <h3 className="text-sm font-bold text-text-heading border-b border-border-light pb-2 flex items-center justify-between">
                       <span>Produtos no Pedido</span>
-                      <span className="text-xs font-normal text-slate-500">
+                      <span className="text-xs font-normal text-text-muted">
                         {formData.produtos_do_pedido?.length || 0} item(ns)
                       </span>
                     </h3>
-                    <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                      <table className="min-w-full divide-y divide-slate-200 text-sm">
-                        <thead className="bg-slate-50 text-slate-600 font-semibold text-xs uppercase tracking-wider">
+                    <div className="overflow-x-auto rounded-xl border border-border-default shadow-sm">
+                      <table className="min-w-full divide-y divide-border-default text-sm">
+                        <thead className="bg-surface-page text-text-secondary font-semibold text-xs uppercase tracking-wider">
                           <tr>
                             <th className="px-4 py-3 text-left">Produto</th>
                             <th className="px-4 py-3 text-left">Categoria</th>
-                            <th className="px-4 py-3 text-center">Quantidade</th>
-                            <th className="px-4 py-3 text-right">Preço Unitário</th>
+                            <th className="px-4 py-3 text-center">
+                              Quantidade
+                            </th>
+                            <th className="px-4 py-3 text-right">
+                              Preço Unitário
+                            </th>
                             <th className="px-4 py-3 text-right">Subtotal</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 bg-white text-slate-700">
-                          {formData.produtos_do_pedido && formData.produtos_do_pedido.length > 0 ? (
-                            (formData.produtos_do_pedido as any[]).map((item, index) => {
-                              const prod = item.produto || {};
-                              const nome = prod.nome_produto || prod.nome || prod.model || 'Produto';
-                              const categoria = prod.categoria_produto || prod.categoria || 'Geral';
-                              const precoBase = prod.preco_produto ?? prod.preco ?? 0;
-                              const preco = item.precoUnitario ?? item.unitPrice ?? item.unit_price ?? precoBase;
-                              const subtotal = preco * (item.quantidade || item.quantity || 1);
+                        <tbody className="divide-y divide-border-light bg-branco text-text-body">
+                          {formData.produtos_do_pedido &&
+                          formData.produtos_do_pedido.length > 0 ? (
+                            (formData.produtos_do_pedido as any[]).map(
+                              (item, index) => {
+                                const prod = item.produto || {};
+                                const nome =
+                                  prod.nome_produto ||
+                                  prod.nome ||
+                                  prod.model ||
+                                  "Produto";
+                                const categoria =
+                                  prod.categoria_produto ||
+                                  prod.categoria ||
+                                  "Geral";
+                                const precoBase =
+                                  prod.preco_produto ?? prod.preco ?? 0;
+                                const preco =
+                                  item.precoUnitario ??
+                                  item.unitPrice ??
+                                  item.unit_price ??
+                                  precoBase;
+                                const subtotal =
+                                  preco *
+                                  (item.quantidade || item.quantity || 1);
 
-                              return (
-                                <tr key={index} className="hover:bg-slate-50/50">
-                                  <td className="px-4 py-3 font-medium text-slate-900">{nome}</td>
-                                  <td className="px-4 py-3 text-slate-500">{categoria}</td>
-                                  <td className="px-4 py-3 text-center font-medium">
-                                    {item.quantidade || item.quantity || 1}
-                                  </td>
-                                  <td className="px-4 py-3 text-right">
-                                    {Number(preco).toLocaleString('pt-BR', {
-                                      style: 'currency',
-                                      currency: 'BRL',
-                                    })}
-                                  </td>
-                                  <td className="px-4 py-3 text-right font-medium text-slate-900">
-                                    {Number(subtotal).toLocaleString('pt-BR', {
-                                      style: 'currency',
-                                      currency: 'BRL',
-                                    })}
-                                  </td>
-                                </tr>
-                              );
-                            })
+                                return (
+                                  <tr
+                                    key={index}
+                                    className="hover:bg-surface-page/50"
+                                  >
+                                    <td className="px-4 py-3 font-medium text-text-primary">
+                                      {nome}
+                                    </td>
+                                    <td className="px-4 py-3 text-text-muted">
+                                      {categoria}
+                                    </td>
+                                    <td className="px-4 py-3 text-center font-medium">
+                                      {item.quantidade || item.quantity || 1}
+                                    </td>
+                                    <td className="px-4 py-3 text-right">
+                                      {Number(preco).toLocaleString("pt-BR", {
+                                        style: "currency",
+                                        currency: "BRL",
+                                      })}
+                                    </td>
+                                    <td className="px-4 py-3 text-right font-medium text-text-primary">
+                                      {Number(subtotal).toLocaleString(
+                                        "pt-BR",
+                                        {
+                                          style: "currency",
+                                          currency: "BRL",
+                                        },
+                                      )}
+                                    </td>
+                                  </tr>
+                                );
+                              },
+                            )
                           ) : (
                             <tr>
-                              <td colSpan={5} className="px-4 py-6 text-center text-slate-400 italic">
+                              <td
+                                colSpan={5}
+                                className="px-4 py-6 text-center text-text-subtle italic"
+                              >
                                 Nenhum produto atrelado a este pedido.
                               </td>
                             </tr>
@@ -565,43 +791,73 @@ export default function Pedidos_Listagem(): React.JSX.Element {
                     </div>
 
                     {/* Resumo Financeiro Visual (Subtotal + Frete = Total) */}
-                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-3 shadow-2xs">
-                      <div className="text-xs text-slate-500 flex items-center gap-1.5">
-                        <svg className="w-4 h-4 text-indigo-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <div className="bg-surface-page border border-border-default rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-3 shadow-2xs">
+                      <div className="text-xs text-text-muted flex items-center gap-1.5">
+                        <svg
+                          className="w-4 h-4 text-indigo shrink-0"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
                         </svg>
-                        <span>A diferença entre o subtotal dos produtos e o valor total refere-se ao custo de frete.</span>
+                        <span>
+                          A diferença entre o subtotal dos produtos e o valor
+                          total refere-se ao custo de frete.
+                        </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-3 sm:gap-5 justify-end">
                         <div className="flex flex-col items-end">
-                          <span className="text-xs text-slate-500 font-medium">Subtotal dos Itens</span>
-                          <span className="text-sm font-semibold text-slate-800">
-                            {Number(formData.subtotal || 0).toLocaleString('pt-BR', {
-                              style: 'currency',
-                              currency: 'BRL',
-                            })}
+                          <span className="text-xs text-text-muted font-medium">
+                            Subtotal dos Itens
+                          </span>
+                          <span className="text-sm font-semibold text-text-heading">
+                            {Number(formData.subtotal || 0).toLocaleString(
+                              "pt-BR",
+                              {
+                                style: "currency",
+                                currency: "BRL",
+                              },
+                            )}
                           </span>
                         </div>
-                        <div className="text-slate-400 font-bold text-sm">+</div>
+                        <div className="text-text-subtle font-bold text-sm">
+                          +
+                        </div>
                         <div className="flex flex-col items-end">
-                          <span className="text-xs text-indigo-600 font-medium">
+                          <span className="text-xs text-indigo-text font-medium">
                             Frete
                           </span>
-                          <span className="text-sm font-semibold text-indigo-600">
-                            {Number(formData.frete || 0).toLocaleString('pt-BR', {
-                              style: 'currency',
-                              currency: 'BRL',
-                            })}
+                          <span className="text-sm font-semibold text-indigo-text">
+                            {Number(formData.frete || 0).toLocaleString(
+                              "pt-BR",
+                              {
+                                style: "currency",
+                                currency: "BRL",
+                              },
+                            )}
                           </span>
                         </div>
-                        <div className="text-slate-400 font-bold text-sm">=</div>
-                        <div className="flex flex-col items-end bg-white px-3.5 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
-                          <span className="text-xs text-slate-500 font-medium">Valor Total</span>
-                          <span className="text-base font-bold text-slate-900">
-                            {Number(formData.valorTotal || 0).toLocaleString('pt-BR', {
-                              style: 'currency',
-                              currency: 'BRL',
-                            })}
+                        <div className="text-text-subtle font-bold text-sm">
+                          =
+                        </div>
+                        <div className="flex flex-col items-end bg-branco px-3.5 py-1.5 rounded-lg border border-border-default shadow-2xs">
+                          <span className="text-xs text-text-muted font-medium">
+                            Valor Total
+                          </span>
+                          <span className="text-base font-bold text-text-primary">
+                            {Number(formData.valorTotal || 0).toLocaleString(
+                              "pt-BR",
+                              {
+                                style: "currency",
+                                currency: "BRL",
+                              },
+                            )}
                           </span>
                         </div>
                       </div>
@@ -609,21 +865,21 @@ export default function Pedidos_Listagem(): React.JSX.Element {
                   </div>
 
                   {/* Rodapé do Modal */}
-                  <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                  <div className="flex justify-end gap-3 pt-4 border-t border-border-light">
                     <button
                       type="button"
                       onClick={handleCloseForm}
-                      className="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition-colors"
+                      className="px-4 py-2 text-sm bg-surface-muted hover:bg-surface-subtle text-text-body font-medium rounded-lg transition-colors"
                     >
                       Cancelar
                     </button>
-      <button
-        type="submit"
-        disabled={saving}
-        className={`px-5 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-sm ${saving ? 'opacity-50 cursor-not-allowed' : ''}`}
-      >
-        {saving ? 'Atualizando...' : 'Salvar Alterações'}
-      </button>
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className={`px-5 py-2 text-sm bg-indigo-hover hover:bg-indigo-text text-branco font-medium rounded-lg transition-colors shadow-sm ${saving ? "opacity-50 cursor-not-allowed" : ""}`}
+                    >
+                      {saving ? "Atualizando..." : "Salvar Alterações"}
+                    </button>
                   </div>
                 </form>
               </div>
@@ -640,23 +896,27 @@ export default function Pedidos_Listagem(): React.JSX.Element {
           </div>
 
           {/* Estados de carregamento / erro */}
-          {loading && <p className="text-center text-gray-600 py-4">Carregando pedidos…</p>}
+          {loading && (
+            <p className="text-center text-text-secondary py-4">
+              Carregando pedidos…
+            </p>
+          )}
           {error && (
-            <div className="p-4 my-2 bg-red-50 border border-red-200 rounded-xl text-center space-y-2">
-              <p className="text-sm font-semibold text-red-700">
-                {String(error).includes('401')
-                  ? 'Sua sessão administrativa expirou (401). Faça login novamente para continuar.'
+            <div className="p-4 my-2 bg-danger-bg border border-danger-border rounded-xl text-center space-y-2">
+              <p className="text-sm font-semibold text-danger-text">
+                {String(error).includes("401")
+                  ? "Sua sessão administrativa expirou (401). Faça login novamente para continuar."
                   : error}
               </p>
-              {String(error).includes('401') && (
+              {String(error).includes("401") && (
                 <button
                   type="button"
                   onClick={() => {
-                    localStorage.removeItem('admin_token');
-                    localStorage.removeItem('admin_token_expires_at');
-                    window.location.href = '/login?session_expired=1';
+                    localStorage.removeItem("admin_token");
+                    localStorage.removeItem("admin_token_expires_at");
+                    window.location.href = "/login?session_expired=1";
                   }}
-                  className="px-4 py-1.5 bg-red-600 text-white rounded text-xs font-bold uppercase tracking-wider hover:bg-red-700 transition-colors cursor-pointer"
+                  className="px-4 py-1.5 bg-danger-hover text-branco rounded text-xs font-bold uppercase tracking-wider hover:bg-danger-text transition-colors cursor-pointer"
                 >
                   Fazer Login Novamente
                 </button>
@@ -676,7 +936,6 @@ export default function Pedidos_Listagem(): React.JSX.Element {
           )}
 
           {/* Paginação */}
-
         </div>
       </main>
     </div>
