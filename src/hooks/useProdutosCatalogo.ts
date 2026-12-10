@@ -323,20 +323,30 @@ export function useProdutosCatalogo() {
       }
 
       // Processa a grade de tamanhos e quantidades
-      const activeItems = Object.entries(formData.grade || {})
-        .map(([s, q]) => ({ size: Number(s), stock: Number(q) || 0 }))
-        .filter((item) => item.stock > 0);
+      const gradeItems = Object.entries(formData.grade || {})
+        .map(([s, q]) => ({
+          size: Number(s),
+          stock: Math.max(0, Number(q) || 0),
+        }))
+        .filter((item) => item.size > 0);
+      const activeItems = gradeItems.filter((item) => item.stock > 0);
 
       const totalStock = activeItems.reduce((acc, item) => acc + item.stock, 0);
       const sizesString = activeItems.map((item) => item.size).join(", ");
 
       data.append("stock", String(totalStock));
-      data.append("sizes", sizesString || "38-44");
+      if (sizesString) {
+        data.append("sizes", sizesString);
+      }
 
-      activeItems.forEach((item, idx) => {
-        data.append(`grade[${idx}][size]`, String(item.size));
-        data.append(`grade[${idx}][stock]`, String(item.stock));
-      });
+      if (gradeItems.length === 0) {
+        data.append("clear_grade", "1");
+      } else {
+        gradeItems.forEach((item, idx) => {
+          data.append(`grade[${idx}][size]`, String(item.size));
+          data.append(`grade[${idx}][stock]`, String(item.stock));
+        });
+      }
 
       data.append("active", formData.active === "Ativo" ? "1" : "0");
 
@@ -431,8 +441,7 @@ export function useProdutosCatalogo() {
       if (existing) {
         existing.count += 1;
       } else {
-        const formatted =
-          rawBrand.charAt(0).toUpperCase() + rawBrand.slice(1);
+        const formatted = rawBrand.charAt(0).toUpperCase() + rawBrand.slice(1);
         topMarcasMap.set(key, { label: formatted, count: 1 });
       }
     }
@@ -453,8 +462,7 @@ export function useProdutosCatalogo() {
       if (existing) {
         existing.count += 1;
       } else {
-        const formatted =
-          rawType.charAt(0).toUpperCase() + rawType.slice(1);
+        const formatted = rawType.charAt(0).toUpperCase() + rawType.slice(1);
         topTiposMap.set(key, { label: formatted, count: 1 });
       }
     }
