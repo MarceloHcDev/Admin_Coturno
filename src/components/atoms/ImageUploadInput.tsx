@@ -73,35 +73,35 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
   };
 
   return (
-    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/60 p-3.5">
+    <div className="space-y-2 rounded-lg border border-border-default bg-surface-page/60 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label
           htmlFor={id}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-800"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-text-heading"
         >
           {variant === "desktop" && (
-            <Monitor className="w-4 h-4 text-blue-700" />
+            <Monitor className="w-4 h-4 text-info-text" />
           )}
           {variant === "mobile" && (
-            <Smartphone className="w-4 h-4 text-purple-700" />
+            <Smartphone className="w-4 h-4 text-purple-text" />
           )}
           <span>{label}</span>
         </label>
 
         <div className="flex items-center gap-2">
           {variant === "desktop" && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-info-soft text-info-text">
               Desktop
             </span>
           )}
           {variant === "mobile" && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-soft text-purple-text">
               Mobile
             </span>
           )}
           {cloudinaryPublicId && (
             <span
-              className="text-[11px] font-mono text-slate-400 hidden sm:inline"
+              className="text-[11px] font-mono text-text-subtle hidden sm:inline"
               title="Identificador preparado para o Cloudinary"
             >
               {cloudinaryPublicId}
@@ -114,21 +114,21 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
         {/* Dropzone Container */}
         <label
           htmlFor={id}
-          className="flex flex-col items-center justify-center w-full sm:w-3/5 min-h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-white hover:bg-gray-50 transition-colors"
+          className="flex flex-col items-center justify-center w-full sm:w-3/5 min-h-32 border-2 border-dashed border-border-strong rounded-lg cursor-pointer bg-branco hover:bg-surface-page transition-colors"
         >
           <div className="flex flex-col items-center justify-center py-4 px-3 text-center">
-            <UploadIcon className="w-7 h-7 mb-1.5 text-gray-400" />
-            <p className="mb-1 text-xs sm:text-sm text-gray-600 font-medium">
+            <UploadIcon className="w-7 h-7 mb-1.5 text-text-subtle" />
+            <p className="mb-1 text-xs sm:text-sm text-text-secondary font-medium">
               Clique para selecionar{" "}
               <span className="font-normal">ou arraste a imagem</span>
             </p>
             {recommendedSize && (
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-text-muted">
                 Dimensão recomendada: {recommendedSize} (PNG, JPG ou WEBP)
               </p>
             )}
             {fileName && (
-              <p className="mt-1.5 text-xs font-semibold text-emerald-600 truncate max-w-55">
+              <p className="mt-1.5 text-xs font-semibold text-success-text truncate max-w-55">
                 Selecionado: {fileName}
               </p>
             )}
@@ -144,7 +144,7 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
         </label>
 
         {/* Preview Container */}
-        <div className="w-full sm:w-2/5 min-h-32 max-h-40 border border-gray-200 rounded-lg bg-gray-100 flex flex-col items-center justify-center overflow-hidden relative">
+        <div className="w-full sm:w-2/5 min-h-32 max-h-40 border border-border-default rounded-lg bg-surface-muted flex flex-col items-center justify-center overflow-hidden relative">
           {preview ? (
             <>
               <img
@@ -157,7 +157,7 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
                   type="button"
                   onClick={handleClear}
                   title="Remover arquivo selecionado"
-                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/80 hover:bg-red-600 text-white flex items-center justify-center transition-colors cursor-pointer shadow-sm"
+                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-surface-dark/80 hover:bg-danger-hover text-branco flex items-center justify-center transition-colors cursor-pointer shadow-sm"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -165,7 +165,7 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
             </>
           ) : (
             <div className="text-center p-3">
-              <span className="text-xs text-gray-400 block">
+              <span className="text-xs text-text-subtle block">
                 Sem imagem definida
               </span>
             </div>

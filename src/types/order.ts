@@ -1,21 +1,21 @@
 // src/types/order.ts
-import { Product } from './product';
+import { Product } from "./product";
 
 export type PedidoCompraStatus =
-  | 'Pendente'
-  | 'Aprovado'
-  | 'Processando'
-  | 'Recusado'
-  | 'Reembolsado'
-  | 'Em_contestação'
-  | 'Cancelado';
+  | "Pendente"
+  | "Aprovado"
+  | "Processando"
+  | "Recusado"
+  | "Reembolsado"
+  | "Em_contestação"
+  | "Cancelado";
 
 export type PedidoEnvioStatus =
-  | 'Pendente'
-  | 'Em Separação'
-  | 'Enviado'
-  | 'Entregue'
-  | 'Cancelado';
+  | "Pendente"
+  | "Em Separação"
+  | "Enviado"
+  | "Entregue"
+  | "Cancelado";
 
 export interface ItemPedido {
   produto: Product;

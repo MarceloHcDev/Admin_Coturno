@@ -16,7 +16,9 @@ export const pedidosService = {
     const params: any = { page, per_page: perPage };
     if (filtros?.busca) params.busca = filtros.busca;
     if (filtros?.status) params.status = filtros.status;
-    const response = await api.get<{ data: Pedido[]; meta: any }>("/pedidos", { params });
+    const response = await api.get<{ data: Pedido[]; meta: any }>("/pedidos", {
+      params,
+    });
     return response.data;
   },
 
@@ -46,7 +48,10 @@ export const pedidosService = {
       return response.data.data;
     } catch (err: any) {
       if (err.response?.status === 404 || err.response?.status === 405) {
-        const response = await api.put<{ data: Pedido }>(`/pedidos/${id}`, payload);
+        const response = await api.put<{ data: Pedido }>(
+          `/pedidos/${id}`,
+          payload,
+        );
         return response.data.data;
       }
       throw err;

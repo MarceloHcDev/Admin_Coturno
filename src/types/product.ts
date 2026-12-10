@@ -11,7 +11,7 @@ export interface Product {
   sizes: string;
   grade?: Array<{ size: number; stock: number }>;
   color: string;
-  active: 'Ativo' | 'Inativo' | string;
+  active: "Ativo" | "Inativo" | string;
   description?: string;
   image?: string;
   images?: string[];

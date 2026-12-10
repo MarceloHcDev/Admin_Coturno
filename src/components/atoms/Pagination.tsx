@@ -1,5 +1,5 @@
 // src/components/atoms/Pagination.tsx
-import React from 'react';
+import React from "react";
 
 interface PaginationProps {
   page: number;
@@ -7,7 +7,11 @@ interface PaginationProps {
   onPageChange: (newPage: number) => void;
 }
 
-export const Pagination: React.FC<PaginationProps> = ({ page, totalPages, onPageChange }) => {
+export const Pagination: React.FC<PaginationProps> = ({
+  page,
+  totalPages,
+  onPageChange,
+}) => {
   if (totalPages <= 1) return null;
 
   const createPageArray = () => {
@@ -30,7 +34,7 @@ export const Pagination: React.FC<PaginationProps> = ({ page, totalPages, onPage
       <button
         disabled={page === 1}
         onClick={() => onPageChange(page - 1)}
-        className="px-2 py-1 bg-gray-200 rounded disabled:opacity-50"
+        className="px-2 py-1 bg-surface-subtle rounded disabled:opacity-50"
       >
         ‹
       </button>
@@ -38,7 +42,7 @@ export const Pagination: React.FC<PaginationProps> = ({ page, totalPages, onPage
         <button
           key={p}
           onClick={() => onPageChange(p)}
-          className={`px-3 py-1 rounded ${p === page ? 'bg-indigo-600 text-white' : 'bg-gray-200'}`}
+          className={`px-3 py-1 rounded ${p === page ? "bg-indigo-hover text-branco" : "bg-surface-subtle"}`}
         >
           {p}
         </button>
@@ -46,7 +50,7 @@ export const Pagination: React.FC<PaginationProps> = ({ page, totalPages, onPage
       <button
         disabled={page === totalPages}
         onClick={() => onPageChange(page + 1)}
-        className="px-2 py-1 bg-gray-200 rounded disabled:opacity-50"
+        className="px-2 py-1 bg-surface-subtle rounded disabled:opacity-50"
       >
         ›
       </button>

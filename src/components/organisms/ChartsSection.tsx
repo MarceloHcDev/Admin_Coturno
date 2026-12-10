@@ -94,12 +94,12 @@ export function ChartsSection({
   );
 
   const PALETA_FALLBACK = [
-    "#142952", // Azul marinho
-    "#4a5c3a", // Verde oliva
-    "#D4AF37", // Dourado
-    "#334155", // Slate
-    "#e11d48", // Rose
-    "#0284c7", // Sky
+    "var(--color-azul)", // Azul marinho
+    "var(--color-army)", // Verde oliva
+    "var(--color-gold)", // Dourado
+    "var(--color-chart-slate)", // Slate
+    "var(--color-chart-rose)", // Rose
+    "var(--color-chart-sky)", // Sky
   ];
 
   // Garante que a fatia da pizza e a legenda utilizem exatamente as mesmas cores
@@ -114,7 +114,7 @@ export function ChartsSection({
 
   const gerarGraficoPizza = () => {
     if (categoriasNormalizadas.length === 0 || totalCategorias === 0) {
-      return "conic-gradient(#E2E8F0 0% 100%)";
+      return "conic-gradient(var(--color-chart-empty) 0% 100%)";
     }
 
     let acumulado = 0;
@@ -137,27 +137,27 @@ export function ChartsSection({
   return (
     <section className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
       {/* Gráfico de Vendas e Pedidos Mensais */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div className="bg-branco rounded-2xl border border-border-default p-6 shadow-sm">
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-800">
+            <h2 className="text-base font-bold text-text-heading">
               Visão geral de vendas
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-text-subtle mt-1">
               Acompanhamento mensal de receita (R$) e pedidos
             </p>
           </div>
 
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-[#D4AF37]" />
-              <span className="text-xs text-slate-500 font-medium">
+              <span className="w-3 h-3 rounded-full bg-gold" />
+              <span className="text-xs text-text-muted font-medium">
                 Receita Bruta (R$)
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-slate-700" />
-              <span className="text-xs text-slate-500 font-medium">
+              <span className="w-3 h-3 rounded-full bg-surface-dark-soft" />
+              <span className="text-xs text-text-muted font-medium">
                 Pedidos
               </span>
             </div>
@@ -168,7 +168,7 @@ export function ChartsSection({
           <div className="w-full overflow-x-auto relative">
             <svg
               viewBox={`0 0 ${largura} ${altura}`}
-              className="w-full min-w-[480px]"
+              className="w-full min-w-120"
               role="img"
               aria-label="Gráfico mensal de vendas e pedidos"
               onMouseLeave={() => setTooltip(null)}
@@ -186,7 +186,7 @@ export function ChartsSection({
                       y1={y}
                       x2={largura - margemDireita}
                       y2={y}
-                      stroke="#F1F5F9"
+                      stroke="var(--color-chart-grid)"
                       strokeDasharray="3 3"
                     />
 
@@ -196,7 +196,7 @@ export function ChartsSection({
                       y={y + 4}
                       textAnchor="end"
                       fontSize="10"
-                      fill="#94A3B8"
+                      fill="var(--color-chart-axis-muted)"
                     >
                       {formatarEixoYVendas(valorVenda)}
                     </text>
@@ -207,7 +207,7 @@ export function ChartsSection({
                       y={y + 4}
                       textAnchor="start"
                       fontSize="10"
-                      fill="#64748B"
+                      fill="var(--color-chart-axis)"
                     >
                       {valorPedido}
                     </text>
@@ -220,7 +220,7 @@ export function ChartsSection({
                 <polyline
                   points={pontosVendas}
                   fill="none"
-                  stroke="#D4AF37"
+                  stroke="var(--color-gold)"
                   strokeWidth="3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -232,7 +232,7 @@ export function ChartsSection({
                 <polyline
                   points={pontosPedidos}
                   fill="none"
-                  stroke="#334155"
+                  stroke="var(--color-chart-slate)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -280,7 +280,7 @@ export function ChartsSection({
                       cx={pontoVenda.x}
                       cy={pontoVenda.y}
                       r="4"
-                      fill="#D4AF37"
+                      fill="var(--color-gold)"
                       className="pointer-events-none"
                     />
 
@@ -289,7 +289,7 @@ export function ChartsSection({
                       cx={pontoPedido.x}
                       cy={pontoPedido.y}
                       r="4"
-                      fill="#334155"
+                      fill="var(--color-chart-slate)"
                       className="pointer-events-none"
                     />
 
@@ -299,7 +299,7 @@ export function ChartsSection({
                       y={altura - 10}
                       textAnchor="middle"
                       fontSize="10"
-                      fill="#94A3B8"
+                      fill="var(--color-chart-axis-muted)"
                     >
                       {item.mes}
                     </text>
@@ -319,7 +319,7 @@ export function ChartsSection({
 
                 return (
                   <div
-                    className={`absolute pointer-events-none bg-slate-900 text-white text-xs rounded-lg py-1.5 px-3 shadow-lg z-10 whitespace-nowrap ${
+                    className={`absolute pointer-events-none bg-surface-dark text-branco text-xs rounded-lg py-1.5 px-3 shadow-lg z-10 whitespace-nowrap ${
                       showBelow ? "translate-y-3" : "-translate-y-full -mt-2"
                     } ${
                       alignRight
@@ -333,7 +333,7 @@ export function ChartsSection({
                       top: `${topPct}%`,
                     }}
                   >
-                    <p className="font-bold text-amber-400">{tooltip.mes}</p>
+                    <p className="font-bold text-warning">{tooltip.mes}</p>
                     <p>
                       Receita:{" "}
                       {tooltip.vendas.toLocaleString("pt-BR", {
@@ -347,19 +347,19 @@ export function ChartsSection({
               })()}
           </div>
         ) : (
-          <p className="text-sm text-slate-400 text-center py-16">
+          <p className="text-sm text-text-subtle text-center py-16">
             Nenhum dado de vendas disponível.
           </p>
         )}
       </div>
 
       {/* Gráfico de Categorias */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div className="bg-branco rounded-2xl border border-border-default p-6 shadow-sm">
         <div className="mb-6">
-          <h2 className="text-base font-bold text-slate-800">
+          <h2 className="text-base font-bold text-text-heading">
             Vendas por categoria
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-text-subtle mt-1">
             Distribuição dos pedidos por categoria
           </p>
         </div>
@@ -373,18 +373,18 @@ export function ChartsSection({
               role="img"
               aria-label="Distribuição percentual dos pedidos por categoria"
             >
-              <div className="w-24 h-24 bg-white rounded-full m-auto relative top-10 flex flex-col items-center justify-center shadow-inner">
-                <span className="text-xl font-bold text-slate-800">
+              <div className="w-24 h-24 bg-branco rounded-full m-auto relative top-10 flex flex-col items-center justify-center shadow-inner">
+                <span className="text-xl font-bold text-text-heading">
                   {totalCategorias.toLocaleString("pt-BR")}
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium">
+                <span className="text-[10px] text-text-subtle font-medium">
                   Pedidos
                 </span>
               </div>
             </div>
 
             {/* Legenda com Cores Perfeitamente Sincronizadas */}
-            <div className="flex flex-col gap-3.5 w-full max-w-[240px]">
+            <div className="flex flex-col gap-3.5 w-full max-w-60">
               {categoriasNormalizadas.map((categoria, indice) => (
                 <div
                   key={`${categoria.nome}-${indice}`}
@@ -395,13 +395,13 @@ export function ChartsSection({
                       className="w-3.5 h-3.5 rounded-sm shrink-0 shadow-xs"
                       style={{ backgroundColor: categoria.corFinal }}
                     />
-                    <span className="text-slate-600 truncate font-medium">
+                    <span className="text-text-secondary truncate font-medium">
                       {categoria.nome}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-slate-800 whitespace-nowrap">
-                    <span className="text-slate-400 text-[11px]">
+                  <div className="flex items-center gap-2 text-text-heading whitespace-nowrap">
+                    <span className="text-text-subtle text-[11px]">
                       ({categoria.quantidade}{" "}
                       {categoria.quantidade === 1 ? "pedido" : "pedidos"})
                     </span>
@@ -414,7 +414,7 @@ export function ChartsSection({
             </div>
           </div>
         ) : (
-          <p className="text-sm text-slate-400 text-center py-16">
+          <p className="text-sm text-text-subtle text-center py-16">
             Nenhum dado de categoria disponível.
           </p>
         )}

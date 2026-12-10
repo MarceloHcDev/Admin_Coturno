@@ -13,24 +13,24 @@ export interface StockAlertStyle {
 const STOCK_STYLE_MAP: Record<StockLevel, Omit<StockAlertStyle, "level">> = {
   critical: {
     label: "Crítico",
-    badge: "bg-red-100 text-red-700 border-red-200",
-    card: "bg-red-50/70 border-red-300 text-red-900",
-    text: "text-red-700",
-    dot: "bg-red-500",
+    badge: "bg-danger-soft text-danger-text border-danger-border",
+    card: "bg-danger-bg/70 border-danger-border text-danger-text",
+    text: "text-danger-text",
+    dot: "bg-danger",
   },
   warning: {
     label: "Atenção",
-    badge: "bg-amber-100 text-amber-700 border-amber-200",
-    card: "bg-amber-50/70 border-amber-300 text-amber-900",
-    text: "text-amber-700",
-    dot: "bg-amber-500",
+    badge: "bg-warning-soft text-warning-text border-warning-border",
+    card: "bg-warning-bg/70 border-warning-border text-warning-text",
+    text: "text-warning-text",
+    dot: "bg-warning",
   },
   healthy: {
     label: "Saudável",
-    badge: "bg-emerald-100 text-emerald-700 border-emerald-200",
-    card: "bg-emerald-50/70 border-emerald-300 text-emerald-900",
-    text: "text-emerald-700",
-    dot: "bg-emerald-500",
+    badge: "bg-success-soft text-success-text border-success-border",
+    card: "bg-success-bg/70 border-success-border text-success-text",
+    text: "text-success-text",
+    dot: "bg-success",
   },
 };
 

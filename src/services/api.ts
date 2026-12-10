@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 const API_URL: string =
@@ -64,7 +63,7 @@ api.interceptors.response.use(
       console.warn("Sessão administrativa expirada ou não autenticada (401).");
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export const authStorage = {
@@ -94,14 +93,11 @@ export const authStorage = {
 };
 
 export const authService = {
-  login: async (
-    email: string,
-    password: string,
-  ): Promise<AuthResponse> => {
-    const response = await api.post<BackendAuthResponse>(
-      "/auth/login",
-      { email, password },
-    );
+  login: async (email: string, password: string): Promise<AuthResponse> => {
+    const response = await api.post<BackendAuthResponse>("/auth/login", {
+      email,
+      password,
+    });
 
     const auth: AuthResponse = {
       user: response.data.data.usuario,
@@ -132,7 +128,7 @@ export class ApiError extends Error {
     errors: Record<string, string[]> = {},
   ) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
     this.status = status;
     this.errors = errors;
   }

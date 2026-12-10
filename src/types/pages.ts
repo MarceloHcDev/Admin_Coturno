@@ -1,5 +1,5 @@
-export type StatusEstoque = 'Em Estoque' | 'Baixo Estoque' | 'Esgotado';
-export type TipoUsuario = 'Administrador' | 'VIP' | 'Cliente';
+export type StatusEstoque = "Em Estoque" | "Baixo Estoque" | "Esgotado";
+export type TipoUsuario = "Administrador" | "VIP" | "Cliente";
 
 export interface Produto {
   id: number;
@@ -18,7 +18,7 @@ export interface Usuario {
   nome: string;
   email: string;
   tipo: TipoUsuario;
-  status: 'Ativo' | 'Inativo';
+  status: "Ativo" | "Inativo";
   dataCadastro: string;
 }
 
@@ -29,9 +29,8 @@ export interface LogEvento {
   modulo: string;
   dataHora: string;
   ip: string;
-  tipoStatus: 'Sucesso' | 'Alerta' | 'Erro';
+  tipoStatus: "Sucesso" | "Alerta" | "Erro";
 }
-
 
 export interface PageHeaderProps {
   title: string;

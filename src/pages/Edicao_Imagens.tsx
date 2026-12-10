@@ -6,7 +6,7 @@ import Sidebar from "../components/organisms/Sidebar";
 
 export const EdicaoImagens: React.FC = () => {
   return (
-    <div className="w-full pe-10 pt-10 bg-slate-50 text-slate-900 antialiased ">
+    <div className="w-full pe-10 pt-10 bg-surface-page text-text-primary antialiased ">
       <Sidebar />
       <main className="pl-72 flex-1 overflow-y-auto">
         <PageHeader

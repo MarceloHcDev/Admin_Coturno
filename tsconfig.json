@@ -21,11 +21,10 @@
     "noFallthroughCasesInSwitch": true,
 
     /* Aliases de caminho (se utilizar no projeto) */
-    
-    "paths": {
-    "@/*": ["./src/*"]
-  }
 
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
   "include": ["src"]
 }
